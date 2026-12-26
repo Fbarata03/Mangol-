@@ -107,7 +107,8 @@ export class MapOverlay {
     ctx.textAlign = 'center';
     for (const district of LUANDA.districts) {
       const half = ctx.measureText(district.name).width / 2 + 4;
-      const lx = Math.min(ctx.canvas.width - half, Math.max(half, px((district.rect.x0 + district.rect.x1) / 2)));
+      const cw = ctx.canvas.width / (ctx.getTransform().a || 1); // drawing units (the canvas may be scaled for HiDPI)
+      const lx = Math.min(cw - half, Math.max(half, px((district.rect.x0 + district.rect.x1) / 2)));
       ctx.fillText(district.name, lx, py((district.rect.z0 + district.rect.z1) / 2));
     }
 

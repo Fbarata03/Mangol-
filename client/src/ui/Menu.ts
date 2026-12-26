@@ -218,18 +218,39 @@ export class Menu {
       )));
   }
 
-  showControls(back: () => void) {
+  showControls(back: () => void, intro = false) {
     const rows: [string, string][] = [
       ['W A S D / setas', 'Andar · conduzir'], ['Shift', 'Correr (gasta energia)'], ['Espaço', 'Saltar · travão de mão'],
-      ['Rato / arrastar', 'Rodar a câmara'], ['Roda do rato', 'Zoom'], ['F', 'Entrar / sair de veículo'],
+      ['Rato / arrastar', 'Rodar a câmara'], ['Q / C', 'Rodar a câmara sem rato'], ['Roda do rato', 'Zoom'], ['F', 'Entrar / sair de veículo'],
       ['E', 'Falar · interagir'], ['H', 'Buzina'], ['G', 'Sirene (polícia, ambulância)'], ['R', 'Mudar de rádio'],
-      ['M', 'Mapa'], ['J', 'Missões'], ['I', 'Mochila'], ['T', 'Chat (online)'], ['V', 'Falar por voz (online)'], ['Esc', 'Pausa'],
+      ['M', 'Mapa'], ['J', 'Missões'], ['I', 'Mochila'], ['P', 'Telemóvel'], ['B', 'Gestos'], ['K', 'Terminar turno'], ['T', 'Chat (online)'], ['V', 'Falar por voz (online)'], ['Esc', 'Pausa'],
     ];
+    const touchRows: [string, string][] = [
+      ['Polegar esquerdo', 'Joystick: andar · conduzir'], ['Arrastar à direita', 'Rodar a câmara'], ['Saltar', 'Saltar · travão de mão'],
+      ['Carro', 'Entrar / sair'], ['Ação', 'Falar · usar · comprar'], ['Correr', 'Ligar / desligar corrida'], ['Barra de baixo', 'Telemóvel, mapa, missões, mochila, gestos, chat, voz'], ['II', 'Pausa'],
+    ];
+    const padRows: [string, string][] = [
+      ['Analógico esq.', 'Andar · virar'], ['Analógico dir.', 'Câmara'], ['R2 / L2', 'Acelerar / travar'], ['✕', 'Saltar · travão de mão'],
+      ['△', 'Entrar / sair'], ['▢', 'Falar · usar'], ['○', 'Buzina'], ['L3', 'Correr'], ['L1 / R1', 'Sirene / rádio'], ['Options', 'Pausa'], ['D-pad', 'Missões, mochila, chat, voz · navegar nos menus'],
+    ];
+    let tab: 'kb' | 'touch' | 'pad' = matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb';
+    const grid = el('div', { class: 'keys' });
+    const tabs = el('div', { class: 'seg' });
+    const render = () => {
+      tabs.replaceChildren(...([['kb', 'Teclado e rato'], ['touch', 'Ecrã tátil'], ['pad', 'Comando']] as const).map(([id, label]) => {
+        const b = el('button', { class: tab === id ? 'on' : '', type: 'button' }, label);
+        b.onclick = () => { tab = id; render(); };
+        return b;
+      }));
+      grid.replaceChildren(...(tab === 'kb' ? rows : tab === 'touch' ? touchRows : padRows).map(([k, v]) => el('div', { class: 'key-row' }, el('kbd', {}, k), el('span', {}, v))));
+    };
+    render();
     this.mount(el('div', { class: 'screen dialog' },
       el('div', { class: 'dlg' },
-        el('h2', {}, 'Controlos'),
-        el('div', { class: 'keys' }, ...rows.map(([k, v]) => el('div', { class: 'key-row' }, el('kbd', {}, k), el('span', {}, v)))),
-        el('div', { class: 'cc-actions' }, this.btn('Voltar', back, 'primary')),
+        el('h2', {}, intro ? 'Como jogar' : 'Controlos'),
+        intro ? el('p', { class: 'muted' }, 'Joga com teclado e rato, ecrã tátil ou comando — podes trocar a qualquer momento. Vê isto outra vez em Pausa → Controlos.') : el('span'),
+        tabs, grid,
+        el('div', { class: 'cc-actions' }, this.btn(intro ? 'Bora jogar!' : 'Voltar', back, 'primary')),
       )));
   }
 

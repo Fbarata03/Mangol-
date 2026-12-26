@@ -15,6 +15,8 @@ export interface DockHooks {
   buy: (item: string) => boolean;
   use: (item: string) => boolean;
   radio: () => string;
+  jobName: () => string | null;
+  endJob: () => void;
 }
 
 /**
@@ -64,10 +66,14 @@ export class Dock {
     const title = (t: string) => el('h3', {}, t);
     switch (this.open) {
       case 'phone': {
+        const job = this.hooks.jobName();
+        const endBtn = el('button', { class: 'mbtn act', type: 'button' }, el('span', {}, `Terminar turno: ${job ?? ''}`));
+        endBtn.onclick = () => { this.hooks.endJob(); this.close(); };
         const radioBtn = el('button', { class: 'chip', type: 'button' }, 'Mudar estação (R)');
         radioBtn.onclick = () => this.game.hud.toast(this.hooks.radio(), 'info');
         this.panel.replaceChildren(
           title('Telemóvel'),
+          ...(job ? [endBtn] : []),
           el('div', { class: 'phone-card' }, el('small', {}, 'Banco da Banda · saldo'), el('b', {}, `Kz ${p.money.toLocaleString('pt-PT')}`),
             el('small', {}, `${p.completedMissions.filter(m => !m.startsWith('disc:')).length} missões · ${Math.floor(p.stats.playSeconds / 60)} min na banda`)),
           el('h4', {}, 'Contactos'),

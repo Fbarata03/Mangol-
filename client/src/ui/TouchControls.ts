@@ -31,7 +31,7 @@ export class TouchControls {
     };
     this.root = el('div', { class: 'touch-ui hidden' }, this.base,
       btn('Saltar', 'tc-jump', 'Space'), btn('Carro', 'tc-car', 'KeyF'), btn('Ação', 'tc-act', 'KeyE'),
-      btn('Correr', 'tc-run', 'run'), btn('Buzina', 'tc-horn', 'KeyH'), btn('II', 'tc-pause', 'Escape'));
+      btn('Correr', 'tc-run', 'run'), btn('Buzina', 'tc-horn', 'KeyH'), btn('Rádio', 'tc-radio', 'KeyR'), btn('Sirene', 'tc-siren', 'KeyG'), btn('II', 'tc-pause', 'Escape'));
     uiRoot.appendChild(this.root);
 
     const zone = game.renderer.domElement;

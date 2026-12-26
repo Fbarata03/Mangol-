@@ -54,7 +54,7 @@ export class Game {
   /** Soft light from the camera so characters never become black silhouettes against the sun. */
   private fill = new THREE.DirectionalLight(0xfff4e6, 0.55);
   /** Called every frame after systems; used by the camera target override (e.g. vehicles). */
-  cameraTarget: () => { pos: THREE.Vector3; vehicleYaw?: number; vehicleSpeed?: number; height?: number; baseDistance?: number };
+  cameraTarget: () => { pos: THREE.Vector3; vehicleYaw?: number; vehicleSpeed?: number; height?: number; baseDistance?: number; followYaw?: number; followSpeed?: number };
 
   constructor(canvas: HTMLCanvasElement, uiRoot: HTMLElement, public settings: Settings, look: CharacterLook) {
     const q = PRESETS[settings.quality];
@@ -100,7 +100,7 @@ export class Game {
     this.hud = new Hud(uiRoot);
     this.input.onPadChange = name => this.hud.toast(name ? `🎮 ${name} ligado` : '🎮 Comando desligado', name ? 'good' : 'bad');
     this.map = new MapOverlay(uiRoot);
-    this.cameraTarget = () => ({ pos: this.player.pos });
+    this.cameraTarget = () => ({ pos: this.player.pos, followYaw: this.player.yaw, followSpeed: this.player.speed });
 
     addEventListener('resize', () => this.resize());
   }
@@ -165,6 +165,7 @@ export class Game {
       for (const s of this.systems) s.update(dt);
     }
     const tgt = this.cameraTarget();
+    this.hud.device = this.input.lastDevice;
     if (playing) this.rig.update(dt, this.input, tgt.pos, this.world, tgt);
     else this.cinematic(dt);
     this.env.update(frozen ? 0 : dt, playing ? tgt.pos : this.camera.position, this.camera);

@@ -92,6 +92,8 @@ async function boot() {
     buy: item => sendOnline({ t: 'buy', item }),
     use: item => sendOnline({ t: 'use', item }),
     radio: () => audio.nextStation(),
+    jobName: () => life.jobs.job?.name ?? null,
+    endJob: () => life.jobs.stop(),
   }, ui);
   game.addSystem(dock);
   missions.onBuy = item => dock.buy(item);
@@ -188,7 +190,13 @@ async function boot() {
     const next = missions.nextStory();
     if (next) setTimeout(() => game.hud.toast(`Missão disponível: ${next.title} — procura o marcador amarelo (J)`, 'info'), 2500);
     game.hud.toast(spawnAtSave ? `Bem-vindo de volta, ${p.name}!` : `Bem-vindo à banda, ${p.name}! (${o.district})`, 'good');
-    if (game.input.hasPad) setTimeout(() => game.hud.toast(`🎮 ${game.input.padName}: △ entrar no carro · ▢ falar · R2/L2 acelerar/travar`, 'info'), 5000);
+    // First time: show how to play on this device (keyboard, touch or gamepad).
+    let seen = false;
+    try { seen = localStorage.getItem('mangole.help.seen') === '1'; } catch { /* storage blocked */ }
+    if (!seen) {
+      game.paused = true;
+      menu.showControls(() => { game.paused = false; menu.hide(); try { localStorage.setItem('mangole.help.seen', '1'); } catch { /* ignore */ } }, true);
+    }
   };
 
   const pause = () => {

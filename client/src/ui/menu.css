@@ -415,3 +415,14 @@ input { caret-color: var(--yellow); }
   .hud-speedo { right: 180px; bottom: 60px; } .hud-speedo b { font-size: 30px; }
   .hud-fps { display: none; }
 }
+
+/* Controls screen tabs + extra touch buttons while driving. */
+.dlg .seg { margin-bottom: 14px; }
+.dlg .keys { margin-top: 4px; }
+.tc-radio, .tc-siren { display: none; }
+.touch-ui.driving .tc-radio { display: block; right: 196px; bottom: 220px; }
+.touch-ui.driving .tc-siren { display: block; right: 196px; bottom: 60px; }
+@media (pointer: coarse) and (max-height: 520px) {
+  .touch-ui.driving .tc-radio { right: 170px; bottom: 80px; }
+  .touch-ui.driving .tc-siren { right: 170px; bottom: 14px; }
+}

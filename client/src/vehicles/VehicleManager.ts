@@ -175,7 +175,7 @@ export class VehicleManager {
       g.hud.setSpeed(Math.abs(v.forwardSpeed) * 3.6, v.damage, v.spec.name, v.fuel / TANK_LITRES);
       if (v.sunk && this.mode === 'driving') { g.hud.toast('O veículo afundou! Nada até à margem.', 'bad'); this.beginExit(); }
     } else {
-      g.cameraTarget = () => ({ pos: player.pos });
+      g.cameraTarget = () => ({ pos: player.pos, followYaw: player.yaw, followSpeed: player.speed });
       g.hud.setSpeed(null);
     }
   }

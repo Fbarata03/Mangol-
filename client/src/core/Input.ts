@@ -42,10 +42,13 @@ export class Input {
   private padButtons: boolean[] = [];
   private padIndex: number | null = null;
   padName = '';
+  /** Device the player used most recently — drives on-screen hints. */
+  lastDevice: 'keyboard' | 'touch' | 'gamepad' = 'keyboard';
   onPadChange: (name: string | null) => void = () => {};
 
   constructor(private canvas: HTMLCanvasElement) {
     addEventListener('keydown', e => {
+      if (e.isTrusted) this.lastDevice = 'keyboard';
       if (this.isTyping(e)) return;
       if (!e.repeat) this.pressed.add(e.code);
       this.down.add(e.code);
@@ -54,6 +57,7 @@ export class Input {
     addEventListener('keyup', e => this.down.delete(e.code));
     addEventListener('blur', () => this.down.clear());
     addEventListener('mousemove', e => {
+      if (e.isTrusted && (e.movementX || e.movementY) && !this.touch.active) this.lastDevice = 'keyboard';
       if (document.pointerLockElement === canvas || this.dragging) {
         this.mouseDX += e.movementX;
         this.mouseDY += e.movementY;
@@ -130,7 +134,7 @@ export class Input {
   }
 
   /** Called by the on-screen joystick. */
-  setTouchStick(x: number, y: number, active: boolean) { this.touch.lx = x; this.touch.ly = y; this.touch.active = active; }
+  setTouchStick(x: number, y: number, active: boolean) { this.touch.lx = x; this.touch.ly = y; this.touch.active = active; this.lastDevice = 'touch'; }
 
   /** Poll the gamepad once per frame (the Gamepad API has no events for buttons/axes). */
   poll(dt: number) {
@@ -142,6 +146,7 @@ export class Input {
     this.pad.rx = dz(a[2] ?? 0); this.pad.ry = dz(a[3] ?? 0);
     this.pad.l2 = gp.buttons[6]?.value ?? 0;
     this.pad.r2 = gp.buttons[7]?.value ?? 0;
+    if (Math.abs(this.pad.lx) + Math.abs(this.pad.ly) + Math.abs(this.pad.rx) + this.pad.r2 + this.pad.l2 > 0.2 || gp.buttons.some(b => b.pressed)) this.lastDevice = 'gamepad';
     // Right stick → camera (same path as mouse movement).
     this.mouseDX += this.pad.rx * 900 * dt;
     this.mouseDY += this.pad.ry * 600 * dt;

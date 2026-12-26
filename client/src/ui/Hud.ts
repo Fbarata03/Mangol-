@@ -24,6 +24,7 @@ export class Hud {
   private subtitleTimer = 0;
   readonly objective: HTMLElement;
   private lastLoc = '';
+  device: 'keyboard' | 'touch' | 'gamepad' = 'keyboard';
 
   constructor(parent: HTMLElement) {
     this.root = el('div', { class: 'hud' });
@@ -88,7 +89,16 @@ export class Hud {
   }
   setPrompt(text: string | null) {
     this.prompt.classList.toggle('hidden', !text);
-    if (text) this.prompt.textContent = text;
+    if (text) this.prompt.textContent = this.deviceKeys(text);
+  }
+  /** "E — Falar" becomes "Ação — Falar" on touch and "▢ — Falar" on a gamepad. */
+  private deviceKeys(text: string) {
+    const map: Record<string, Record<string, string>> = {
+      touch: { E: 'Ação', F: 'Carro' },
+      gamepad: { E: '▢', F: '△' },
+    };
+    const m = map[this.device];
+    return m ? text.replace(/^([EF]) —/, (_s, k: string) => `${m[k]} —`) : text;
   }
   setObjective(text: string | null) {
     this.objective.classList.toggle('hidden', !text);

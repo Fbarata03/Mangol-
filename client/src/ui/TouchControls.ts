@@ -20,6 +20,11 @@ export class TouchControls {
   private running = false;
   private rotate: HTMLElement;
   private ghost!: HTMLElement;
+  private wasDriving = false;
+  private ctx!: HTMLButtonElement;
+  private ctxText = '';
+  private ctxCode = 'KeyE';
+  private held = new Set<string>();
   static supported() { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; }
 
   constructor(private game: Game, uiRoot: HTMLElement) {
@@ -30,35 +35,50 @@ export class TouchControls {
     this.base.appendChild(this.knob);
     // Icon + short label; important actions give a light haptic tick.
     const HAPTIC = new Set(['Space', 'KeyF', 'KeyE']);
+    const BIG = new Set(['tc-jump', 'tc-gas', 'tc-brake', 'tc-left', 'tc-right']);
     const btn = (label: string, cls: string, code: string, ico: string) => {
-      const b = el('button', { class: `tc-btn ${cls}`, type: 'button', 'aria-label': label }, icon(ico, cls === 'tc-jump' ? 28 : 22), el('span', {}, label));
+      const b = el('button', { class: `tc-btn ${cls}`, type: 'button', 'aria-label': label }, icon(ico, BIG.has(cls) ? 28 : 22), el('span', {}, label));
       if (code === 'run') b.setAttribute('aria-pressed', 'false');
       b.addEventListener('touchstart', e => {
         e.preventDefault(); e.stopPropagation();
         b.classList.add('down');
         if (HAPTIC.has(code)) navigator.vibrate?.(8);
-        if (code === 'run') this.toggleRun(b); else key(code, true);
+        if (code === 'run') this.toggleRun(b); else { key(code, true); this.held.add(code); }
       }, { passive: false });
-      const up = (e: Event) => { e.preventDefault(); e.stopPropagation(); b.classList.remove('down'); if (code !== 'run') key(code, false); };
+      const up = (e: Event) => { e.preventDefault(); e.stopPropagation(); b.classList.remove('down'); if (code !== 'run') { key(code, false); this.held.delete(code); } };
       b.addEventListener('touchend', up, { passive: false });
       b.addEventListener('touchcancel', up, { passive: false });
       return b;
     };
     this.ghost = el('div', { class: 'tc-ghost' }, el('span', {}, 'Mover'));
+    // On foot: joystick (left thumb) + Saltar/Correr/Ação/Carro (right thumb).
+    // Driving: steering arrows (left thumb) + Acelerar/Travar pedals (right thumb), like classic mobile driving games.
     this.root = el('div', { class: 'touch-ui hidden' }, this.ghost, this.base,
       btn('Saltar', 'tc-jump', 'Space', 'jump'), btn('Carro', 'tc-car', 'KeyF', 'car'), btn('Ação', 'tc-act', 'KeyE', 'action'),
-      btn('Correr', 'tc-run', 'run', 'run'), btn('Buzina', 'tc-horn', 'KeyH', 'horn'), btn('Rádio', 'tc-radio', 'KeyR', 'radio'),
+      btn('Correr', 'tc-run', 'run', 'run'),
+      btn('Esquerda', 'tc-left', 'KeyA', 'left'), btn('Direita', 'tc-right', 'KeyD', 'right'),
+      btn('Acelerar', 'tc-gas', 'KeyW', 'gas'), btn('Travar', 'tc-brake', 'KeyS', 'brake'),
+      btn('Travão de mão', 'tc-hand', 'Space', 'handbrake'), btn('Sair', 'tc-exit', 'KeyF', 'exit'),
+      btn('Buzina', 'tc-horn', 'KeyH', 'horn'), btn('Rádio', 'tc-radio', 'KeyR', 'radio'),
       btn('Sirene', 'tc-siren', 'KeyG', 'siren'), btn('Pausa', 'tc-pause', 'Escape', 'pause'));
+    this.root.querySelector('.tc-hand span')!.textContent = 'Mão';
+    // Contextual action: whatever is nearby ("Falar com Tio Zeca", "Entrar no carro") becomes one big tappable pill.
+    this.ctx = el('button', { class: 'tc-ctx hidden', type: 'button' }) as HTMLButtonElement;
+    this.ctx.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); this.ctx.classList.add('down'); navigator.vibrate?.(8); key(this.ctxCode, true); }, { passive: false });
+    const ctxUp = (e: Event) => { e.preventDefault(); e.stopPropagation(); this.ctx.classList.remove('down'); key(this.ctxCode, false); };
+    this.ctx.addEventListener('touchend', ctxUp, { passive: false });
+    this.ctx.addEventListener('touchcancel', ctxUp, { passive: false });
+    this.root.appendChild(this.ctx);
     uiRoot.appendChild(this.root);
     // Portrait phones: ask the player to turn the device (the game is designed for landscape).
     this.rotate = el('div', { class: 'rotate-hint hidden' },
       el('div', { class: 'rotate-phone' }), el('b', {}, 'Roda o telemóvel'), el('span', {}, 'O MANGOLÉ joga-se na horizontal.'));
     uiRoot.appendChild(this.rotate);
-    // First touch: go full screen and lock landscape where the browser allows it (Android/Chrome).
+    // First touch: go full screen where the browser allows it (Android/Chrome). Any orientation works.
     const immersive = () => {
       const doc = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
       const req = doc.requestFullscreen?.bind(doc) ?? doc.webkitRequestFullscreen?.bind(doc);
-      if (!document.fullscreenElement && req) Promise.resolve(req()).then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {});
+      if (!document.fullscreenElement && req) Promise.resolve(req()).catch(() => {});
     };
     addEventListener('touchend', () => { if (this.game.mode !== 'menu' || this.game.paused) immersive(); }, { passive: true });
 
@@ -81,7 +101,8 @@ export class TouchControls {
     if (this.game.mode !== 'play') return;
     e.preventDefault();
     for (const t of Array.from(e.changedTouches)) {
-      if (t.clientX < innerWidth * 0.45 && this.stickId === null) {
+      // While driving the left thumb uses the steering arrows, so the joystick stays off.
+      if (t.clientX < innerWidth * 0.45 && this.stickId === null && !this.game.player.driving) {
         this.stickId = t.identifier;
         this.origin = { x: t.clientX, y: t.clientY };
         this.base.style.left = `${t.clientX}px`;
@@ -128,7 +149,30 @@ export class TouchControls {
   update() {
     const show = this.game.mode === 'play' && !this.game.paused;
     this.root.classList.toggle('hidden', !show);
-    this.root.classList.toggle('driving', this.game.player.driving);
-    this.rotate.classList.toggle('hidden', !(innerHeight > innerWidth * 1.05));
+    const driving = this.game.player.driving;
+    if (driving !== this.wasDriving) {
+      // Entering/leaving a car: let go of anything still held so nothing stays stuck (e.g. accelerator).
+      this.wasDriving = driving;
+      for (const c of this.held) key(c, false);
+      this.held.clear();
+      this.root.querySelectorAll('.tc-btn.down').forEach(b => b.classList.remove('down'));
+      if (this.stickId !== null) { this.stickId = null; this.base.classList.add('hidden'); this.game.input.setTouchStick(0, 0, false); }
+    }
+    this.root.classList.toggle('driving', driving);
+    document.body.classList.toggle('touch-driving', show && driving);
+    document.body.classList.toggle('touch-play', show);
+    // Prompt -> contextual button.
+    const raw = show ? this.game.hud.promptRaw : null;
+    const m = raw?.match(/^([EF]) — (.+)$/);
+    const text = m ? m[2] : '';
+    if (text !== this.ctxText) {
+      this.ctxText = text;
+      this.ctxCode = m?.[1] === 'F' ? 'KeyF' : 'KeyE';
+      this.ctx.replaceChildren(icon(this.ctxCode === 'KeyF' ? 'car' : 'action', 20), el('span', {}, text));
+      this.ctx.setAttribute('aria-label', text);
+    }
+    this.ctx.classList.toggle('hidden', !text);
+    document.body.classList.toggle('touch-ctx', !!text);
+    this.rotate.classList.add('hidden'); // portrait and landscape are both supported
   }
 }

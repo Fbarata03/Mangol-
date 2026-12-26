@@ -87,7 +87,10 @@ export class Hud {
     if (kmh !== null) this.speedo.innerHTML = `<b>${Math.round(kmh)}</b> km/h<small>${name} · estado ${Math.round(100 - damage)}%</small>`
       + `<div class="fuel"><i style="width:${Math.round(fuel * 100)}%" class="${fuel < 0.15 ? 'low' : ''}"></i></div><small>${fuel <= 0 ? 'SEM COMBUSTÍVEL — vai a uma bomba' : 'combustível'}</small>`;
   }
+  /** Current prompt as written by the game ("E — Falar com…"); touch controls turn it into a button. */
+  promptRaw: string | null = null;
   setPrompt(text: string | null) {
+    this.promptRaw = text;
     this.prompt.classList.toggle('hidden', !text);
     if (text) this.prompt.textContent = this.deviceKeys(text);
   }

@@ -128,7 +128,7 @@ client/   Jogo no browser: Vite + TypeScript + Three.js, UI em HTML/CSS
 docs/     ARCHITECTURE.md (como funciona) e ROADMAP.md (próximas etapas)
 ```
 
-Mais detalhe: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/ROADMAP.md](docs/ROADMAP.md)
+Mais detalhe: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/ROADMAP.md](docs/ROADMAP.md) · [docs/analise.md](docs/analise.md) (análise de referência)
 
 ## Cultura e direitos
 

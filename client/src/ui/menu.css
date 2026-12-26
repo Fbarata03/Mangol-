@@ -391,3 +391,27 @@ input { caret-color: var(--yellow); }
 .touch-ui.driving .tc-run { display: none; }
 .tc-pause { right: 16px; top: 168px; width: 44px; height: 44px; font-size: 14px; }
 @media (pointer: coarse) { .hud-help { display: none; } }
+
+/* Phones in landscape (short screens): compact thumb cluster, icon-only dock, smaller minimap. */
+@media (pointer: coarse) and (max-height: 520px) {
+  .tc-btn { width: 54px; height: 54px; font-size: 11px; }
+  .tc-jump { right: 18px; bottom: 18px; width: 68px; height: 68px; }
+  .tc-act  { right: 96px; bottom: 14px; }
+  .tc-run, .tc-horn { right: 96px; bottom: 80px; }
+  .tc-car  { right: 22px; bottom: 98px; }
+  .tc-pause { top: 10px; right: auto; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; }
+  .dock { bottom: 8px; padding: 4px; }
+  .dock-btn { width: 44px; padding: 6px 2px; }
+  .dock-btn small, .dock-key { display: none; }
+  .minimap { width: 108px; height: 108px; left: 12px; bottom: 12px; }
+  .hud-tl { top: 10px; left: 14px; } .hud-tr { top: 8px; right: 14px; gap: 2px; }
+  .hud-loc { font-size: 20px; } .hud-clock { font-size: 22px; } .hud-money { font-size: 18px; }
+  .hud-weather, .hud-road { font-size: 11px; }
+  .bar { width: 110px; height: 5px; } .bar.small { width: 40px; }
+  .hud-toasts { top: 56px; width: min(520px, 70vw); }
+  .toast { font-size: 12.5px; padding: 7px 14px 7px 26px; }
+  .hud-objective { top: auto; bottom: 64px; left: 130px; right: 190px; font-size: 12px; padding: 8px 12px; }
+  .hud-prompt { bottom: 64px; font-size: 13px; }
+  .hud-speedo { right: 180px; bottom: 60px; } .hud-speedo b { font-size: 30px; }
+  .hud-fps { display: none; }
+}

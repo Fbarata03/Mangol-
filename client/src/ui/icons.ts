@@ -23,6 +23,7 @@ const PATHS: Record<string, string[]> = {
   siren: ['M7 18v-5a5 5 0 0 1 10 0v5', 'M5 18h14v3H5Z', 'M12 3v2', 'M4.5 6.5 6 8', 'M19.5 6.5 18 8'],
   pause: ['M9 6v12', 'M15 6v12'],
   close: ['M6 6l12 12', 'M18 6 6 18'],
+  more: ['M4.5 12h1', 'M11.5 12h1', 'M18.5 12h1'],
   gas: ['M6 13l6-6 6 6', 'M6 19l6-6 6 6'],
   brake: ['M6 5l6 6 6-6', 'M6 11l6 6 6-6'],
   left: ['M15 5l-7 7 7 7'],

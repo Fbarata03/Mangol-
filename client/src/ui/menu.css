@@ -516,7 +516,7 @@ html, body { overscroll-behavior: none; }
   .tc-run, .tc-horn { right: 106px; bottom: 90px; width: 56px; height: 56px; }
   .tc-car  { right: 28px; bottom: 112px; width: 60px; height: 60px; }
   .touch-ui.driving .tc-radio, .touch-ui.driving .tc-siren { width: 50px; height: 50px; top: 118px; }
-  .touch-ui.driving .tc-radio { right: 14px; } .touch-ui.driving .tc-siren { right: 72px; }
+  .touch-ui.driving .tc-radio { right: 14px; } .touch-ui.driving .tc-siren { right: 76px; }
   .tc-pause { top: 8px; }
   .tc-ghost { left: 40px; bottom: 64px; width: 96px; height: 96px; }
   .dock { gap: 2px; padding: 4px; } .dock-btn { width: 48px; min-height: 48px; }
@@ -539,15 +539,15 @@ html, body { overscroll-behavior: none; }
 .tc-exit  { right: 34px; bottom: 142px; width: 60px; height: 60px; }
 .tc-horn  { right: 198px; bottom: 122px; width: 56px; height: 56px; }
 .touch-ui.driving .tc-radio, .touch-ui.driving .tc-siren { width: 50px; height: 50px; bottom: auto; top: 118px; }
-.touch-ui.driving .tc-radio { right: 14px; } .touch-ui.driving .tc-siren { right: 72px; }
+.touch-ui.driving .tc-radio { right: 14px; } .touch-ui.driving .tc-siren { right: 76px; }
 @media (pointer: coarse) and (max-height: 520px) {
   .tc-left, .tc-right { bottom: 18px; width: 80px; height: 80px; }
   .tc-left { left: 18px; } .tc-right { left: 108px; }
   .tc-gas   { right: 18px; bottom: 18px; width: 78px; height: 92px; }
   .tc-brake { right: 106px; bottom: 18px; width: 74px; height: 76px; }
-  .tc-hand  { right: 114px; bottom: 102px; width: 56px; height: 56px; }
+  .tc-hand  { right: 114px; bottom: 106px; width: 56px; height: 56px; }
   .tc-exit  { right: 28px; bottom: 120px; width: 56px; height: 56px; }
-  .tc-horn  { right: 178px; bottom: 102px; width: 52px; height: 52px; }
+  .tc-horn  { right: 182px; bottom: 106px; width: 52px; height: 52px; }
 }
 /* The speedometer sits bottom-centre, between the two thumbs. */
 body.touch-driving .hud-speedo { left: 50%; right: auto; bottom: 76px; transform: translateX(-50%); text-align: center; }
@@ -594,9 +594,11 @@ body.touch-play .hud-fps, body.touch-play .hud-help { display: none; }
   .tc-pause { right: 12px; left: auto; transform: none; top: calc(228px + env(safe-area-inset-top)); width: 48px; height: 48px; border-radius: 14px; }
   .tc-pause.down { transform: scale(0.9); }
   .touch-ui.driving :is(.tc-radio, .tc-siren, .tc-horn) { right: 12px; left: auto; bottom: auto; width: 48px; height: 48px; border-radius: 14px; font-size: 9px; }
-  .touch-ui.driving .tc-horn  { top: calc(284px + env(safe-area-inset-top)); }
-  .touch-ui.driving .tc-radio { top: calc(340px + env(safe-area-inset-top)); }
-  .touch-ui.driving .tc-siren { top: calc(396px + env(safe-area-inset-top)); }
+  /* Driving extras: one row beside Pausa, under the minimap (fits short phones too). */
+  .touch-ui.driving :is(.tc-horn, .tc-radio, .tc-siren) { top: calc(228px + env(safe-area-inset-top)); }
+  .touch-ui.driving .tc-horn  { right: 72px; }
+  .touch-ui.driving .tc-radio { right: 132px; }
+  .touch-ui.driving .tc-siren { right: 192px; }
   .touch-ui.driving :is(.tc-radio, .tc-siren, .tc-horn) .ico { width: 18px; height: 18px; }
 
   /* Bottom bar: full width, every button labelled; the phone is the highlighted one. */
@@ -619,8 +621,8 @@ body.touch-play .hud-fps, body.touch-play .hud-help { display: none; }
   .tc-left, .tc-right { bottom: 86px; width: 78px; height: 78px; }
   .tc-left { left: 14px; } .tc-right { left: 102px; }
   .tc-gas   { right: 14px; bottom: 86px; width: 76px; height: 96px; }
-  .tc-brake { right: 100px; bottom: 86px; width: 70px; height: 76px; }
-  .tc-hand  { right: 107px; bottom: 172px; width: 56px; height: 56px; }
+  .tc-brake { right: 102px; bottom: 86px; width: 70px; height: 76px; }
+  .tc-hand  { right: 109px; bottom: 174px; width: 56px; height: 56px; }
   .tc-exit  { right: 24px; bottom: 192px; width: 56px; height: 56px; }
   body.touch-driving .hud-speedo { left: 16px; right: auto; bottom: 176px; transform: none; text-align: left; }
   body.touch-driving .hud-speedo b { font-size: 34px; }
@@ -681,3 +683,20 @@ body.touch-play .hud-fps, body.touch-play .hud-help { display: none; }
   .journal { left: auto; right: 12px; top: 10px; bottom: 10px; transform: none; width: min(440px, 58vw); max-height: none; }
   .journal h3 { font-size: 22px; }
 }
+
+/* ===== Touch target 10px larger than the drawn button (5px each side), invisible ===== */
+.tc-btn, .tc-ctx, .sheet-x { position: fixed; }
+.tc-btn::after, .tc-ctx::after, .sheet-x::after { content: ''; position: absolute; inset: calc(-5px - var(--bw, 1.5px)); border-radius: inherit; }
+.tc-ctx { --bw: 0px; }
+.tc-jump, .tc-gas, .tc-brake { --bw: 3px; }
+.tc-btn > *, .tc-ctx > * { pointer-events: none; }
+
+/* "Mais" panel: three big choices. */
+.more-grid { display: grid; gap: 8px; }
+.more-item { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left;
+  min-height: 56px; padding: 10px 14px; border-radius: 14px; border: 1px solid #ffffff1f; background: #ffffff0a; color: inherit; cursor: pointer; }
+.more-item .ico { grid-row: 1 / 3; color: var(--yellow); }
+.more-item b { font-size: 15px; }
+.more-item small { color: var(--muted); font-size: 12px; }
+.more-item:hover, .more-item:focus-visible { background: #ffffff14; border-color: var(--yellow); outline: none; }
+.more-item:active { transform: scale(0.98); }

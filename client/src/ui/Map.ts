@@ -18,7 +18,7 @@ export class MapOverlay {
           close,
         ),
         this.canvas,
-        el('div', { class: 'map-footer' }, 'M ou Esc fechar'),
+        el('div', { class: 'map-footer' }, matchMedia('(pointer: coarse)').matches ? 'Toca em Fechar para voltar ao jogo' : 'M ou Esc fechar'),
       ),
     );
     parent.appendChild(this.root);
@@ -106,7 +106,9 @@ export class MapOverlay {
     ctx.font = '11px system-ui';
     ctx.textAlign = 'center';
     for (const district of LUANDA.districts) {
-      ctx.fillText(district.name, px((district.rect.x0 + district.rect.x1) / 2), py((district.rect.z0 + district.rect.z1) / 2));
+      const half = ctx.measureText(district.name).width / 2 + 4;
+      const lx = Math.min(ctx.canvas.width - half, Math.max(half, px((district.rect.x0 + district.rect.x1) / 2)));
+      ctx.fillText(district.name, lx, py((district.rect.z0 + district.rect.z1) / 2));
     }
 
     ctx.fillStyle = '#cc092f';

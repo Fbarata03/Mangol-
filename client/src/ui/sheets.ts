@@ -23,6 +23,8 @@ function openSheet() {
   return null;
 }
 
+export const isSheetOpen = () => openSheet() !== null;
+
 function update() {
   const o = openSheet();
   veil!.classList.toggle('hidden', !o);

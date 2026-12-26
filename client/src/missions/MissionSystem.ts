@@ -464,7 +464,7 @@ export class MissionSystem {
         el('small', {}, `${{ feita: '✔ Concluída', disponivel: '● Disponível', bloqueada: '🔒 Bloqueada' }[st]} · ${giver} · Kz ${m.reward.toLocaleString('pt-PT')}`),
         el('p', {}, m.summary));
     });
-    const close = el('button', { class: 'mbtn', type: 'button' }, el('span', {}, 'Fechar (J)'));
+    const close = el('button', { class: 'mbtn', type: 'button' }, el('span', {}, matchMedia('(pointer: coarse)').matches ? 'Fechar' : 'Fechar (J)'));
     close.onclick = () => { this.journalEl?.remove(); this.journalEl = null; };
     this.journalEl = el('div', { class: 'journal' }, el('h3', {}, 'Missões'),
       el('div', { class: 'muted' }, `Descobertas: ${disc}/${this.game.world.map.landmarks.length} lugares · Polícia e cooperativas: em breve`),

@@ -38,9 +38,7 @@ export class Dock {
       ['map', 'Mapa', 'M', () => press('KeyM')],
       ['target', 'Missões', 'J', () => press('KeyJ')],
       ['bag', 'Mochila', 'I', () => this.toggle('bag')],
-      ['hand', 'Gestos', 'B', () => this.toggle('gestures')],
-      ['chat', 'Chat', 'T', () => press('KeyT')],
-      ['mic', 'Voz', 'V', () => press('KeyV')],
+      ['more', 'Mais', 'B', () => this.toggle('more')],
     ];
     this.root = el('div', { class: 'dock' }, ...items.map(([ico, label, key, fn]) => {
       const b = el('button', { class: 'dock-btn', type: 'button', title: `${label} (${key})` }, el('span', { class: 'dock-ico' }, icon(ico)), el('small', {}, label), el('kbd', { class: 'dock-key' }, key));
@@ -97,6 +95,18 @@ export class Dock {
           return el('div', { class: 'bag-row' }, info, eat);
         }) : [el('p', { class: 'muted' }, 'A mochila está vazia. Compra comida à Dona Esperança na Ilha.')];
         this.panel.replaceChildren(title('Mochila'), ...rows, el('p', { class: 'muted' }, `Saúde: ${Math.round(this.game.player.health)}/100`));
+        break;
+      }
+      case 'more': {
+        const item = (ico: string, label: string, hint: string, fn: () => void) => {
+          const b = el('button', { class: 'more-item', type: 'button' }, icon(ico, 24), el('b', {}, label), el('small', {}, hint));
+          b.onclick = fn;
+          return b;
+        };
+        this.panel.replaceChildren(title('Mais'), el('div', { class: 'more-grid' },
+          item('hand', 'Gestos', 'Acenar, dançar, sentar', () => this.toggle('gestures')),
+          item('chat', 'Chat', 'Escrever aos outros', () => { this.close(); press('KeyT'); }),
+          item('mic', 'Voz', 'Falar com quem está perto', () => { this.close(); press('KeyV'); })));
         break;
       }
       case 'gestures': {

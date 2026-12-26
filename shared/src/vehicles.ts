@@ -32,4 +32,4 @@ export const VEHICLES: Record<VehicleKind, VehicleSpec> = {
 export const VEHICLE_KINDS = Object.keys(VEHICLES) as VehicleKind[];
 
 /** Player movement limits (m/s) used by both client controller and server validation. */
-export const MOVE = { walk: 2.2, run: 6.5, swim: 1.8, jump: 5.2, gravity: 18 };
+export const MOVE = { walk: 3.2, run: 6.5, swim: 1.8, jump: 5.2, gravity: 18 };

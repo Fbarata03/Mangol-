@@ -39,6 +39,10 @@ export class Input {
   private pad = { lx: 0, ly: 0, rx: 0, ry: 0, l2: 0, r2: 0 };
   /** Virtual on-screen stick (phones/tablets), -1..1. */
   private touch = { lx: 0, ly: 0, active: false };
+  /** Touch stick strength 0..1 after the dead zone, and run state with hysteresis (on ≥75%, off <65%). */
+  touchMag = 0;
+  touchRun = false;
+  get touchActive() { return this.touch.active; }
   private padButtons: boolean[] = [];
   private padIndex: number | null = null;
   padName = '';
@@ -129,12 +133,24 @@ export class Input {
 
   /** Is the left stick pushed nearly all the way (sprint on foot without holding L3)? */
   get stickSprint() {
-    if (this.touch.active) return Math.hypot(this.touch.lx, this.touch.ly) > 0.95;
+    if (this.touch.active) return this.touchRun;
     return this.padIndex !== null && Math.hypot(this.pad.lx, this.pad.ly) > 0.92;
   }
 
   /** Called by the on-screen joystick. */
-  setTouchStick(x: number, y: number, active: boolean) { this.touch.lx = x; this.touch.ly = y; this.touch.active = active; this.lastDevice = 'touch'; }
+  setTouchStick(x: number, y: number, active: boolean, mag = Math.hypot(x, y)) {
+    this.touch.lx = x; this.touch.ly = y; this.touch.active = active; this.lastDevice = 'touch';
+    this.touchMag = active ? Math.min(1, mag) : 0;
+    this.touchRun = active && (this.touchRun ? this.touchMag >= 0.65 : this.touchMag >= 0.75);
+  }
+
+  /** Pause, panels, leaving the app: forget every held key, stick and trigger so nothing stays pressed. */
+  releaseAll() {
+    for (const code of this.down) dispatchEvent(new KeyboardEvent('keyup', { code }));
+    this.down.clear();
+    this.pressed.clear();
+    this.setTouchStick(0, 0, false);
+  }
 
   /** Poll the gamepad once per frame (the Gamepad API has no events for buttons/axes). */
   poll(dt: number) {

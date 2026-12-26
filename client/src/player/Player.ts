@@ -60,7 +60,14 @@ export class Player {
     let target = 0;
     if (moving) {
       const canRun = wantRun && this.stamina > 0.05 && !this.swimming;
-      target = this.swimming ? MOVE.swim * (wantRun ? 1.6 : 1) : canRun ? MOVE.run : MOVE.walk;
+      if (input.touchActive && !this.swimming) {
+        // Touch stick: speed follows how far the thumb is pushed, from a slow 1.5 m/s walk up to a full run.
+        const m = input.touchMag;
+        const walkV = 1.5 + (MOVE.walk - 1.5) * Math.min(1, m / 0.75);
+        const runToggle = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
+        const runV = runToggle ? MOVE.run : MOVE.walk + (MOVE.run - MOVE.walk) * clamp((m - 0.65) / 0.35, 0, 1);
+        target = canRun ? Math.max(walkV, runV) : walkV;
+      } else target = this.swimming ? MOVE.swim * (wantRun ? 1.6 : 1) : canRun ? MOVE.run : MOVE.walk;
       this.yaw = lerpAngle(this.yaw, Math.atan2(dx, dz), Math.min(1, dt * 12));
     }
     const drain = (moving && wantRun ? (this.swimming ? 0.12 : 0.09) : -0.15) * dt;

@@ -487,3 +487,48 @@ html, body { overscroll-behavior: none; }
   .hud-speedo { right: 168px; bottom: 66px; }
   .hud-speedo .fuel { width: 120px; }
 }
+
+/* ===== Touch controls v2 (UX: 48px+ targets, icon + label, hierarchy, pressed feedback) ===== */
+.tc-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 60px; height: 60px; border-radius: 50%; border: 1.5px solid #ffffff2e; background: #0d0a0fd9; color: #f3efe6;
+  font: 700 10.5px/1 var(--font-body); letter-spacing: 0.02em; box-shadow: 0 8px 20px -8px #000e;
+  transition: transform 90ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
+.tc-btn .ico { flex: none; }
+.tc-btn.down { transform: scale(0.9); background: #2a2026f2; border-color: var(--yellow); }
+.tc-btn.on { background: var(--yellow); color: #1a1205; border-color: var(--yellow); }
+.tc-btn:active { background: #2a2026f2; }
+/* Primary action: biggest, yellow ring. */
+.tc-jump { width: 78px; height: 78px; border: 3px solid var(--yellow); font-size: 11.5px; }
+.tc-jump.down { background: var(--yellow); color: #1a1205; }
+/* Tertiary: compact. */
+.tc-horn, .tc-radio, .tc-siren, .tc-pause { width: 50px; height: 50px; font-size: 9.5px; }
+.tc-pause span { display: none; }
+.tc-pause { width: 48px; height: 48px; }
+/* Joystick affordance where the left thumb rests. */
+.tc-ghost { position: fixed; left: 72px; bottom: 70px; width: 112px; height: 112px; border-radius: 50%; border: 2px dashed #ffffff40;
+  display: flex; align-items: center; justify-content: center; color: #ffffffaa; font-size: 11px; font-weight: 700; pointer-events: none !important; }
+.tc-ghost.hidden { display: none; }
+.touch-ui.driving .tc-ghost span::after { content: ' · virar'; }
+
+/* Phone landscape: thumb arc around Saltar, 8px+ gaps, nothing over the dock. */
+@media (pointer: coarse) and (max-height: 520px) {
+  .tc-jump { right: 20px; bottom: 22px; width: 76px; height: 76px; }
+  .tc-act  { right: 108px; bottom: 16px; width: 60px; height: 60px; }
+  .tc-run, .tc-horn { right: 106px; bottom: 90px; width: 56px; height: 56px; }
+  .tc-car  { right: 28px; bottom: 112px; width: 60px; height: 60px; }
+  .touch-ui.driving .tc-radio, .touch-ui.driving .tc-siren { width: 50px; height: 50px; top: 118px; }
+  .touch-ui.driving .tc-radio { right: 14px; } .touch-ui.driving .tc-siren { right: 72px; }
+  .tc-pause { top: 8px; }
+  .tc-ghost { left: 40px; bottom: 64px; width: 96px; height: 96px; }
+  .dock { gap: 2px; padding: 4px; } .dock-btn { width: 48px; min-height: 48px; }
+}
+/* Menus on touch screens: chips and colour swatches reach 44px. */
+@media (pointer: coarse) {
+  .chip { min-height: 44px; }
+  .sw { width: 44px; height: 44px; }
+  .arrow { width: 44px; height: 44px; }
+}
+/* Visibility per mode (after .tc-btn display:flex so these win). */
+.touch-ui:not(.driving) :is(.tc-horn, .tc-radio, .tc-siren) { display: none; }
+.touch-ui.driving .tc-run { display: none; }
+@media (pointer: coarse) and (max-height: 520px) { .hud-speedo { right: 182px; } }

@@ -1,4 +1,5 @@
 import { el } from './dom.ts';
+import { icon } from './icons.ts';
 import type { Game } from '../core/Game.ts';
 
 const key = (code: string, down: boolean) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code }));
@@ -18,6 +19,7 @@ export class TouchControls {
   private last = { x: 0, y: 0 };
   private running = false;
   private rotate: HTMLElement;
+  private ghost!: HTMLElement;
   static supported() { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; }
 
   constructor(private game: Game, uiRoot: HTMLElement) {
@@ -26,15 +28,27 @@ export class TouchControls {
     this.base = el('div', { class: 'tc-base hidden' });
     this.knob = el('div', { class: 'tc-knob' });
     this.base.appendChild(this.knob);
-    const btn = (label: string, cls: string, code: string) => {
-      const b = el('button', { class: `tc-btn ${cls}`, type: 'button', 'aria-label': label }, label);
-      b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (code === 'run') this.toggleRun(b); else key(code, true); }, { passive: false });
-      b.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); if (code !== 'run') key(code, false); }, { passive: false });
+    // Icon + short label; important actions give a light haptic tick.
+    const HAPTIC = new Set(['Space', 'KeyF', 'KeyE']);
+    const btn = (label: string, cls: string, code: string, ico: string) => {
+      const b = el('button', { class: `tc-btn ${cls}`, type: 'button', 'aria-label': label }, icon(ico, cls === 'tc-jump' ? 28 : 22), el('span', {}, label));
+      if (code === 'run') b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('touchstart', e => {
+        e.preventDefault(); e.stopPropagation();
+        b.classList.add('down');
+        if (HAPTIC.has(code)) navigator.vibrate?.(8);
+        if (code === 'run') this.toggleRun(b); else key(code, true);
+      }, { passive: false });
+      const up = (e: Event) => { e.preventDefault(); e.stopPropagation(); b.classList.remove('down'); if (code !== 'run') key(code, false); };
+      b.addEventListener('touchend', up, { passive: false });
+      b.addEventListener('touchcancel', up, { passive: false });
       return b;
     };
-    this.root = el('div', { class: 'touch-ui hidden' }, this.base,
-      btn('Saltar', 'tc-jump', 'Space'), btn('Carro', 'tc-car', 'KeyF'), btn('Ação', 'tc-act', 'KeyE'),
-      btn('Correr', 'tc-run', 'run'), btn('Buzina', 'tc-horn', 'KeyH'), btn('Rádio', 'tc-radio', 'KeyR'), btn('Sirene', 'tc-siren', 'KeyG'), btn('II', 'tc-pause', 'Escape'));
+    this.ghost = el('div', { class: 'tc-ghost' }, el('span', {}, 'Mover'));
+    this.root = el('div', { class: 'touch-ui hidden' }, this.ghost, this.base,
+      btn('Saltar', 'tc-jump', 'Space', 'jump'), btn('Carro', 'tc-car', 'KeyF', 'car'), btn('Ação', 'tc-act', 'KeyE', 'action'),
+      btn('Correr', 'tc-run', 'run', 'run'), btn('Buzina', 'tc-horn', 'KeyH', 'horn'), btn('Rádio', 'tc-radio', 'KeyR', 'radio'),
+      btn('Sirene', 'tc-siren', 'KeyG', 'siren'), btn('Pausa', 'tc-pause', 'Escape', 'pause'));
     uiRoot.appendChild(this.root);
     // Portrait phones: ask the player to turn the device (the game is designed for landscape).
     this.rotate = el('div', { class: 'rotate-hint hidden' },
@@ -59,6 +73,7 @@ export class TouchControls {
   private toggleRun(b: HTMLElement) {
     this.running = !this.running;
     b.classList.toggle('on', this.running);
+    b.setAttribute('aria-pressed', String(this.running));
     key('ShiftLeft', this.running);
   }
 
@@ -72,6 +87,7 @@ export class TouchControls {
         this.base.style.left = `${t.clientX}px`;
         this.base.style.top = `${t.clientY}px`;
         this.base.classList.remove('hidden');
+        this.ghost.classList.add('hidden');
         this.knob.style.transform = 'translate(-50%, -50%)';
       } else if (this.lookId === null) {
         this.lookId = t.identifier;
@@ -103,6 +119,7 @@ export class TouchControls {
       if (t.identifier === this.stickId) {
         this.stickId = null;
         this.base.classList.add('hidden');
+        this.ghost.classList.remove('hidden');
         this.game.input.setTouchStick(0, 0, false);
       } else if (t.identifier === this.lookId) this.lookId = null;
     }

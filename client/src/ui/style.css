@@ -60,3 +60,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 /* The HUD covers the whole screen but must never swallow mouse input meant for the 3D view. */
 #ui > .hud { pointer-events: none; }
 #ui > .hud * { pointer-events: none; }
+
+/* Decorative / passive overlays must never swallow clicks or touches meant for the game or
+   the menus. `#ui > *` (above) re-enables pointer events for panels; these opt back out. */
+#ui > :is(.fade, .touch-ui, .chat, .minimap, .mission-banner, .hud) { pointer-events: none; }
+#ui > .chat.open { pointer-events: auto; }
+#ui > .touch-ui > .tc-btn { pointer-events: auto; }

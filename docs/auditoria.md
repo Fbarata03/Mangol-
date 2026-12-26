@@ -12,8 +12,8 @@
 | Consola | 0 erros. Avisos: `toNonIndexed` (18×) e pedido de ecrã inteiro sem gesto (4×) | **corrigido**: 0 avisos |
 | Desempenho (simulação) | ~56 fps, 94 chamadas de desenho, ~100 mil triângulos, 21 texturas, ~35 MB de memória JS | bom; falta medir num Android fraco |
 | Lighthouse: boas práticas | 100 | ok |
-| Lighthouse: acessibilidade | 87, por o zoom estar bloqueado (`maximum-scale=1`) | **corrigido**: zoom permitido nos menus; o jogo 3D continua sem zoom acidental |
-| Lighthouse: SEO | 91, por o `robots.txt` ser inválido (o servidor devolvia a página do jogo) | **corrigido**: `robots.txt` real |
+| Lighthouse: acessibilidade | 87, por o zoom estar bloqueado (`maximum-scale=1`) | **corrigido**: zoom permitido nos menus; o jogo 3D continua sem zoom acidental. Depois: **100** |
+| Lighthouse: SEO | 91, por o `robots.txt` ser inválido (o servidor devolvia a página do jogo) | **corrigido**: `robots.txt` real. Depois: **100** |
 | Servidor: mensagens | limite de mensagens por segundo, 16 KB por mensagem, tempos de espera nas ações e trabalhos, validação de velocidade, scrypt, limite de tentativas de login | ok |
 | Servidor: ficheiros estáticos | a proteção contra acesso fora da pasta aceitava pastas vizinhas começadas por `dist` | **corrigido** |
 | Chat | nenhum filtro: telefones, emails, links e insultos passavam | **corrigido**: filtro no servidor, aviso ao jogador e silêncio de 5 min após 3 mensagens filtradas num minuto |

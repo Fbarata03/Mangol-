@@ -96,6 +96,11 @@ test('multiplayer: two players see each other, chat, and server validates reward
   cb.send({ t: 'chat', ch: 'g', m: 'Mambo, kamba!' });
   const chat = await ca.wait('chat', m => m.from === wb.id);
   assert.equal(chat.m, 'Mambo, kamba!');
+  // Personal data is filtered by the server before anyone else sees it.
+  await new Promise(r => setTimeout(r, 800)); // chat rate limit is 1 message / 0.7 s
+  cb.send({ t: 'chat', ch: 'g', m: 'liga-me 923 456 789' });
+  const masked = await ca.wait('chat', m => m.from === wb.id && m.m !== 'Mambo, kamba!');
+  assert.equal(masked.m, 'liga-me ***');
 
   // Reward claims: too fast / locked missions are refused, a valid one is paid once.
   ca.send({ t: 'mission', id: 'regresso', secs: 1 });

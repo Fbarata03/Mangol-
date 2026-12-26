@@ -12,3 +12,4 @@ export * from './missions.ts';
 export * from './protocol.ts';
 export * from './economy.ts';
 export * from './street.ts';
+export * from './chatFilter.ts';

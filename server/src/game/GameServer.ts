@@ -2,7 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, WebSocket } from 'ws';
 import {
-  CHAT_MAX, DISCOVERY_REWARD, FOODS, STORY_NPCS, ACTION_RANGE, FORCED_ACTIONS, jobById, performAction, placeById, generateStreetObjects, performStreetAction, STREET_COOLDOWN, STREET_RANGE, LUANDA, MOVE, PROTOCOL_VERSION, PROXIMITY_CHAT_RADIUS, VEHICLES, VEHICLE_KINDS, VOICE_RADIUS,
+  CHAT_MAX, filterChat, DISCOVERY_REWARD, FOODS, STORY_NPCS, ACTION_RANGE, FORCED_ACTIONS, jobById, performAction, placeById, generateStreetObjects, performStreetAction, STREET_COOLDOWN, STREET_RANGE, LUANDA, MOVE, PROTOCOL_VERSION, PROXIMITY_CHAT_RADIUS, VEHICLES, VEHICLE_KINDS, VOICE_RADIUS,
   dq, missionById, originById, type ClientMsg, type Profile, type ServerMsg, type WireState,
 } from '@mangole/shared';
 import type { Auth } from '../auth/Auth.ts';
@@ -22,6 +22,8 @@ interface Player {
   msgBudget: number;             // token bucket for flood protection
   lastMsg: number;
   lastChat: number;
+  chatFlags: number[];           // times of recent filtered messages (auto-mute)
+  mutedUntil: number;
   voice: boolean;
   lastReward: Map<string, number>;
   violations: number;
@@ -129,7 +131,7 @@ export class GameServer {
     const spawn = profile.position ?? originById(profile.origin).spawn;
     const p: Player = {
       id: this.nextId++, userId: s.userId, ws, profile, instance: inst, state: null, lastStateAt: 0,
-      x: spawn.x, z: spawn.z, known: new Set(), msgBudget: 80, lastMsg: Date.now(), lastChat: 0, voice: false,
+      x: spawn.x, z: spawn.z, known: new Set(), msgBudget: 80, lastMsg: Date.now(), lastChat: 0, chatFlags: [], mutedUntil: 0, voice: false,
       lastReward: new Map(), violations: 0, lastJobAt: 0, lastJobPos: null, lastForced: 0, streetCd: new Map(),
     };
     inst.players.set(p.id, p);
@@ -202,7 +204,16 @@ export class GameServer {
     const now = Date.now();
     if (now - p.lastChat < 700) return;
     p.lastChat = now;
-    const out: ServerMsg = { t: 'chat', from: p.id, name: p.profile.name, ch: ch === 'p' ? 'p' : 'g', m };
+    const sys = (text: string) => send(p.ws, { t: 'chat', from: 0, name: 'Servidor', ch: 's', m: text });
+    if (now < p.mutedUntil) return sys(`Estás silenciado por mais ${Math.ceil((p.mutedUntil - now) / 60000)} min.`);
+    // Personal data never leaves the server; insults are masked; 3 filtered messages in a minute = 5 min mute.
+    const f = filterChat(m);
+    if (f.contact) sys('Por segurança, não partilhes números, emails nem links no chat.');
+    if (f.contact || f.insult) {
+      p.chatFlags = [...p.chatFlags.filter(t => now - t < 60_000), now];
+      if (p.chatFlags.length >= 3) { p.mutedUntil = now + 5 * 60_000; p.chatFlags = []; sys('Foste silenciado 5 minutos. Respeita a banda.'); }
+    }
+    const out: ServerMsg = { t: 'chat', from: p.id, name: p.profile.name, ch: ch === 'p' ? 'p' : 'g', m: f.text };
     for (const o of p.instance.players.values()) {
       if (ch === 'p' && Math.hypot(o.x - p.x, o.z - p.z) > PROXIMITY_CHAT_RADIUS) continue;
       send(o.ws, out);

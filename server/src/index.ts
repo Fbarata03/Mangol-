@@ -51,7 +51,7 @@ const MIME: Record<string, string> = {
 async function serveStatic(pathname: string, res: http.ServerResponse): Promise<boolean> {
   const rel = decodeURIComponent(pathname).replace(/^\/+/, '') || 'index.html';
   let file = path.resolve(DIST, rel);
-  if (!file.startsWith(DIST)) return false; // no path traversal
+  if (file !== DIST && !file.startsWith(DIST + path.sep)) return false; // no path traversal (not even into sibling folders)
   try { if (!(await stat(file)).isFile()) throw new Error(); } catch { file = path.join(DIST, 'index.html'); } // SPA fallback
   try {
     const body = await readFile(file);

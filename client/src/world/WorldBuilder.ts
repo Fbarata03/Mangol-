@@ -163,7 +163,7 @@ export function buildStaticWorld(map: CityMap, graph: RoadGraph, shadows: boolea
     new THREE.BoxGeometry(1.8, 0.5, 0.06).translate(0, 0.75, 0.22),
     new THREE.BoxGeometry(0.08, 0.45, 0.45).translate(-0.8, 0.22, 0),
     new THREE.BoxGeometry(0.08, 0.45, 0.45).translate(0.8, 0.22, 0),
-  ].map(g => { const n = g.toNonIndexed(); n.deleteAttribute('uv'); return n; });
+  ].map(g => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n; });
   const benchGeo = mergeGeometries(benchParts)!;
   const bPtsBench: { x: number; z: number; ry: number; y: number }[] = [];
   for (let x = -620; x <= 780; x += 24) bPtsBench.push({ x: x + 8, z: -177.6, ry: 0, y: 0.18 });
@@ -177,7 +177,7 @@ export function buildStaticWorld(map: CityMap, graph: RoadGraph, shadows: boolea
     new THREE.BoxGeometry(0.08, 2.5, 0.08).translate(-1.55, 1.25, -0.7),
     new THREE.BoxGeometry(0.08, 2.5, 0.08).translate(1.55, 1.25, -0.7),
     new THREE.BoxGeometry(2.6, 0.08, 0.45).translate(0, 0.5, 0.45),
-  ].map(g => { const n = g.toNonIndexed(); n.deleteAttribute('uv'); return n; });
+  ].map(g => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n; });
   const stopPts: { x: number; z: number; ry: number; y: number }[] = [];
   for (const r of map.roads.filter(r => r.kind === 'avenue')) {
     const v = isVertical(r);
@@ -216,7 +216,7 @@ export function buildStaticWorld(map: CityMap, graph: RoadGraph, shadows: boolea
     const tipX = Math.cos(a) * Math.sin(tilt) * 3, tipZ = -Math.sin(a) * Math.sin(tilt) * 3;
     crownParts.push(new THREE.IcosahedronGeometry(1.3, 0).scale(1.4, 0.55, 1.4).translate(tipX, 7.2 + Math.cos(tilt) * 3 + 0.3, tipZ));
   }
-  const strip = (g: THREE.BufferGeometry) => { const n = g.toNonIndexed(); n.deleteAttribute('uv'); return n; };
+  const strip = (g: THREE.BufferGeometry) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n; };
   const baobabTrunk = mergeGeometries(trunkParts.map(strip))!;
   const baobabCrown = mergeGeometries(crownParts.map(strip))!;
   instanced(baobabTrunk, new THREE.MeshLambertMaterial({ color: 0x8c7b6b }), bPts);

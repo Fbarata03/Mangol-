@@ -32,6 +32,7 @@ export class TouchControls {
   private ghost!: HTMLElement;
   private wasDriving = false;
   private blocked = true;
+  private fsAsked = false;
   private ctx!: HTMLButtonElement;
   private ctxText = '';
   private ctxCode = 'KeyE';
@@ -86,9 +87,12 @@ export class TouchControls {
     const immersive = () => {
       const doc = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
       const req = doc.requestFullscreen?.bind(doc) ?? doc.webkitRequestFullscreen?.bind(doc);
-      if (!document.fullscreenElement && req) Promise.resolve(req()).catch(() => {});
+      if (document.fullscreenElement || !req || this.fsAsked) return;
+      this.fsAsked = true;
+      Promise.resolve(req()).catch(() => { this.fsAsked = false; });
     };
     addEventListener('touchend', () => { if (this.game.mode !== 'menu' || this.game.paused) immersive(); }, { passive: true });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) this.fsAsked = false; });
     // Leaving the app (switch app, lock screen): nothing stays pressed.
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.releaseAll(); });
 

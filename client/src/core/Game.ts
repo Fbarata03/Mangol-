@@ -208,8 +208,13 @@ export class Game {
       p.model.root.rotation.y = Math.sin(this.cineT * 0.6) * 0.9; // facing the camera (+z)
       // Character on the right third of the screen, the bay behind.
       // Centre stage between the headline (left) and the options panel (right).
-      this.camera.position.set(sx + 0.15, p.pos.y + 1.25, sz + 3.3);
-      this.camera.lookAt(sx + 0.15, p.pos.y + 0.98, sz);
+      if (innerHeight > innerWidth) {
+        this.camera.position.set(sx, p.pos.y + 1.0, sz + 4.4);
+        this.camera.lookAt(sx, p.pos.y - 0.35, sz);
+      } else {
+        this.camera.position.set(sx + 0.15, p.pos.y + 1.25, sz + 3.3);
+        this.camera.lookAt(sx + 0.15, p.pos.y + 0.98, sz);
+      }
       return;
     }
     // Slow aerial glide over the bay looking at the Marginal skyline.

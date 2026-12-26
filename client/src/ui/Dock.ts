@@ -1,6 +1,7 @@
 import { FOODS, ITEMS, STORY_NPCS } from '@mangole/shared';
 import { el } from './dom.ts';
 import { icon } from './icons.ts';
+import { registerSheet } from './sheets.ts';
 import type { Game } from '../core/Game.ts';
 import type { Session } from '../core/Session.ts';
 import type { AnimState } from '../player/CharacterModel.ts';
@@ -49,6 +50,7 @@ export class Dock {
     this.panel = el('div', { class: 'dock-panel hidden' });
     this.mini = el('canvas', { class: 'minimap', width: '180', height: '180' });
     uiRoot.append(this.root, this.panel, this.mini);
+    registerSheet(this.panel, () => this.close());
   }
 
   private toggle(which: string) {
@@ -69,7 +71,7 @@ export class Dock {
         const job = this.hooks.jobName();
         const endBtn = el('button', { class: 'mbtn act', type: 'button' }, el('span', {}, `Terminar turno: ${job ?? ''}`));
         endBtn.onclick = () => { this.hooks.endJob(); this.close(); };
-        const radioBtn = el('button', { class: 'chip', type: 'button' }, 'Mudar estação (R)');
+        const radioBtn = el('button', { class: 'chip', type: 'button' }, 'Mudar estação');
         radioBtn.onclick = () => this.game.hud.toast(this.hooks.radio(), 'info');
         this.panel.replaceChildren(
           title('Telemóvel'),
@@ -79,7 +81,7 @@ export class Dock {
           el('h4', {}, 'Contactos'),
           ...STORY_NPCS.map(n => el('div', { class: 'contact' }, el('b', {}, n.name), el('small', {}, `${n.role} · ${this.game.world.districtName(n.x, n.z)}`))),
           el('h4', {}, 'Rádio (no carro)'), radioBtn,
-          el('p', { class: 'muted' }, this.session.online ? 'Online — o servidor guarda o teu progresso.' : 'Offline — progresso guardado neste computador.'),
+          el('p', { class: 'muted' }, this.session.online ? 'Online — o servidor guarda o teu progresso.' : 'Offline — progresso guardado neste aparelho.'),
         );
         break;
       }

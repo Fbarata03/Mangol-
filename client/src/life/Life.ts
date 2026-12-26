@@ -10,6 +10,7 @@ import { buildPlaceProps } from './PlaceProps.ts';
 import { Police } from './Police.ts';
 import { Jobs } from './Jobs.ts';
 import { Interiors } from './Interiors.ts';
+import { registerSheet } from '../ui/sheets.ts';
 import { StreetObjects } from './StreetObjects.ts';
 import type { Particles } from '../world/Particles.ts';
 import { el } from '../ui/dom.ts';
@@ -45,6 +46,7 @@ export class Life {
     this.police = new Police(game, vm, fx);
     this.jobs = new Jobs(game, vm);
     this.panel = el('div', { class: 'life-panel hidden' });
+    registerSheet(this.panel, () => { const p = this.session.profile; if (p) this.game.player.model.setLook(p.look); this.close(); });
     this.fade = el('div', { class: 'fade' });
     uiRoot.append(this.panel, this.fade);
     this.police.onArrest = () => void this.arrest();

@@ -630,3 +630,54 @@ body.touch-play .hud-fps, body.touch-play .hud-help { display: none; }
   .life-panel, .mission-offer, .dock-panel, .journal { left: 0; right: 0; top: auto; bottom: 0; width: auto; transform: none;
     max-height: 74dvh; border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); z-index: 20; }
 }
+
+/* ===== Panels always have a way out: big fixed ✕ + tap outside (see ui/sheets.ts) ===== */
+.life-panel, .dock-panel, .mission-offer, .journal { z-index: 20; }
+.sheet-veil { position: fixed; inset: 0; z-index: 19; background: #0007; pointer-events: auto; animation: veilIn 140ms ease-out; }
+.sheet-veil.hidden, .sheet-x.hidden { display: none; }
+.sheet-x { position: fixed; z-index: 21; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%;
+  border: 1.5px solid #ffffff38; background: #1d161cf2; color: #f3efe6; box-shadow: 0 6px 16px -6px #000d; cursor: pointer;
+  pointer-events: auto; touch-action: manipulation; transition: transform 90ms ease-out, background-color 120ms; }
+.sheet-x:hover, .sheet-x:focus-visible { background: var(--yellow); color: #1a1205; outline: none; }
+.sheet-x:active { transform: scale(0.92); }
+.life-panel > h3, .dock-panel > h3, .mission-offer > h3, .journal > h3 { padding-right: 56px; }
+@keyframes veilIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet-veil { animation: none; } }
+
+/* Touch: the creator hint is about controllers; on phones it only covers the main button. */
+@media (pointer: coarse) { .creator .cc-hint { display: none; } }
+
+/* "Mover" readable over light ground. */
+.tc-ghost { background: #0d0a0f59; border-color: #ffffffa0; color: #fff; text-shadow: 0 1px 3px #000; }
+
+/* Same thumb layout in portrait and landscape: Ação low, Correr above it. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .tc-act { bottom: 92px; }
+  .tc-run { bottom: 164px; }
+}
+
+/* "Como jogar" on narrow screens: one column, no sideways scrolling. */
+@media (max-width: 600px) {
+  .keys { grid-template-columns: 1fr; }
+  .key-row { min-width: 0; }
+  .key-row span { overflow-wrap: anywhere; }
+  .dlg { overflow-x: hidden; }
+}
+
+/* Phone portrait: main menu readable over the city; creator shows the character in the top half. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .mm-left { left: 16px; right: 16px; width: auto; top: auto; bottom: 16px; transform: none; padding: 18px 16px 14px;
+    border-radius: 20px; background: #0d0a0fe0; box-shadow: 0 18px 40px -16px #000; }
+  .mbtn small { color: #d6cfc4; }
+  .main-menu .mm-left { bottom: 26px; }
+  .mm-foot { display: block; left: 0; right: 0; bottom: 6px; text-align: center; }
+  .creator .cc-panel { left: 0; right: 0; top: 48dvh; bottom: 0; width: auto; border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .creator .cc-panel h2 { font-size: 26px; margin: 0 0 8px; }
+  .creator { background: linear-gradient(180deg, transparent 0%, transparent 40%, #120c12b0 60%); }
+}
+/* Phone landscape: Missões becomes a side sheet like the other panels, leaving the game visible. */
+@media (pointer: coarse) and (max-height: 520px) {
+  .journal { left: auto; right: 12px; top: 10px; bottom: 10px; transform: none; width: min(440px, 58vw); max-height: none; }
+  .journal h3 { font-size: 22px; }
+}

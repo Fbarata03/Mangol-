@@ -17,9 +17,11 @@ import { Chat } from './ui/Chat.ts';
 import { Dock } from './ui/Dock.ts';
 import { Life } from './life/Life.ts';
 import { TouchControls } from './ui/TouchControls.ts';
+import { initSheets } from './ui/sheets.ts';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
+initSheets(ui);
 const loading = document.getElementById('loading')!;
 const loadingText = document.getElementById('loading-text')!;
 const settings = loadSettings();
@@ -283,6 +285,11 @@ async function boot() {
     pause();
   });
   addEventListener('beforeunload', () => session.save());
+  // Switching app or locking the phone: pause the game, save, and silence the audio.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { pause(); session.save(); void audio.ctx?.suspend(); }
+    else void audio.ctx?.resume();
+  });
 
   loading.classList.add('done');
   setTimeout(() => loading.remove(), 700);

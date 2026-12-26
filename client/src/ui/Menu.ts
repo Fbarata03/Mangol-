@@ -88,7 +88,7 @@ export class Menu {
           ),
         ),
       ),
-      el('div', { class: 'mm-foot' }, 'v0.1 · desenvolvimento local · sem compras com dinheiro real'),
+      el('div', { class: 'mm-foot' }, 'v0.1 · grátis · sem compras com dinheiro real'),
     );
     this.mount(screen);
     this.h.serverStatus().then(s => {
@@ -176,7 +176,7 @@ export class Menu {
       el('div', { class: 'cc-hint' }, 'A personagem roda sozinha · no comando: D-pad e ✕'),
     ));
     this.h.onLookPreview(look);
-    setTimeout(() => name.focus(), 50);
+    if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => name.focus(), 50);
   }
 
   // ------------------------------------------------------------------ settings
@@ -226,7 +226,7 @@ export class Menu {
       ['M', 'Mapa'], ['J', 'Missões'], ['I', 'Mochila'], ['P', 'Telemóvel'], ['B', 'Gestos'], ['K', 'Terminar turno'], ['T', 'Chat (online)'], ['V', 'Falar por voz (online)'], ['Esc', 'Pausa'],
     ];
     const touchRows: [string, string][] = [
-      ['Polegar esquerdo', 'Joystick: andar · conduzir'], ['Arrastar à direita', 'Rodar a câmara'], ['Saltar', 'Saltar · travão de mão'],
+      ['Polegar esquerdo', 'Joystick: andar'], ['Arrastar à direita', 'Rodar a câmara'], ['Saltar', 'Saltar'], ['No carro', '◀ ▶ virar · Acelerar · Travar (marcha-atrás) · Mão: travão de mão'], ['Botão amarelo', 'O que está perto: falar, entrar, comprar'],
       ['Carro', 'Entrar / sair'], ['Ação', 'Falar · usar · comprar'], ['Correr', 'Ligar / desligar corrida'], ['Barra de baixo', 'Telemóvel, mapa, missões, mochila, gestos, chat, voz'], ['II', 'Pausa'],
     ];
     const padRows: [string, string][] = [
@@ -301,6 +301,6 @@ export class Menu {
         el('p', { class: 'muted' }, 'Servidor local de desenvolvimento. A palavra-passe é guardada com hash (scrypt).'),
         user, pass, err,
         el('div', { class: 'cc-actions' }, this.btn('Voltar', back), go), toggle)));
-    setTimeout(() => user.focus(), 50);
+    if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => user.focus(), 50);
   }
 }

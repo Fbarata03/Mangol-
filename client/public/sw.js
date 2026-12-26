@@ -1,8 +1,8 @@
 /* MANGOLÉ service worker — makes the web app installable and fast on slow connections.
  * Static build assets (hashed filenames) are cache-first; the page itself is network-first
  * with the cached copy as offline fallback. The game API (/api) and WebSocket (/ws) are never cached. */
-const CACHE = 'mangole-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'mangole-v2';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

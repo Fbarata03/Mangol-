@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { registerSheet } from '../ui/sheets.ts';
 import {
   DISCOVERY_REWARD, FOODS, MISSIONS, STORY_NPCS, randomLook, rng,
   type Line, type Mission, type Step, type StoryNpc,
@@ -67,6 +68,8 @@ export class MissionSystem {
     this.offer = el('div', { class: 'mission-offer hidden' });
     this.banner = el('div', { class: 'mission-banner hidden' });
     uiRoot.append(this.box, this.offer, this.banner);
+    registerSheet(this.offer, () => { this.offer.classList.add('hidden'); this.game.paused = false; });
+    registerSheet(() => this.journalEl, () => { this.journalEl?.remove(); this.journalEl = null; });
     addEventListener('keydown', e => {
       if (!this.dialogue) return;
       if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); this.advanceDialogue(); }

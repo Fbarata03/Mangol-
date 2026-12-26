@@ -85,14 +85,18 @@ Comandos de PlayStation 3 no Windows precisam de um driver (ex.: DsHidMini) para
 | Som: motores, buzinas, ambiente, rádio com Kuduro/Semba/Kizomba originais | ✅ |
 | Comandos de consola com vibração | ✅ (testado o mapeamento; sem comando físico ligado durante o desenvolvimento) |
 | **Vida real:** fome e energia, comer, dormir em casa (passa 8 h) | ✅ |
-| Casas para arrendar (semanal) ou comprar: Rangel, Baixa, Marginal · garagem | ✅ (sem interiores 3D ainda) |
+| Casas para arrendar (semanal) ou comprar: Rangel, Baixa, Marginal · garagem | ✅ |
+| Entrar em casa: interiores 3D com cama, chuveiro, fogão (cozinhar com mantimentos + gás), frigorífico, TV, sofá, guarda-roupa | ✅ |
+| Rua viva (300+ objetos): grelhadores, coco, água, kitandas, recargas, engraxadores, lavadores de carros, oficinas e barbeiros de rua, dominó, chafarizes, botijas, cantinas, kínguilas, roboteiros, geradores | ✅ compras validadas no servidor |
+| Pesca de canoa na Ilha, ginásio ao ar livre na Marginal, futebol na praia com bola com física, lombas e buracos que estragam o carro | ✅ |
+| Higiene (banho, chafariz) e forma física | ✅ |
 | Banco: caixas ATM, depositar/levantar; dinheiro no bolso perde-se se fores preso/hospitalizado | ✅ |
 | Empregos por turno: entregador, candongueiro, mecânico, zungueiro, segurança | ✅ salário validado no servidor |
 | Stand de automóveis (6 modelos), carros próprios, combustível e bombas de gasolina | ✅ |
 | Loja de roupa e barbearia (mudar visual a pagar) | ✅ |
 | Hospital (tratamento, acordar lá ao desmaiar) | ✅ |
 | Polícia: estrelas de procurado, perseguição com sirenes, prisão e multas, esquadra | ✅ (perseguição só a carro) |
-| Negócios próprios, interiores de casas, decoração, relações/namoro | ⏳ |
+| Negócios próprios, decoração da casa, relações/namoro, interiores de lojas | ⏳ |
 | Amigos e grupos | ⏳ |
 | Polícia (perseguições, nível de procurado) e missões cooperativas | ⏳ |
 | Outras cidades (Benguela, Huambo, Lubango…) | ⏳ coordenadas reais já registadas em `shared/src/geo.ts` |

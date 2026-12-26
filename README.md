@@ -31,6 +31,16 @@ Sem configurar nada, contas e perfis ficam em `server/data/mangole-db.json`.
 | `npm run loadtest -- 1 --stay` | Um bot a andar na Mutamba (para ver o multijogador sozinho) |
 | `npm run db:up` | PostgreSQL (e Redis reservado) via Docker — opcional |
 
+### Web app (produção local, telemóvel e instalação)
+
+```bash
+npm run build      # compila o jogo para client/dist
+npm start          # um só endereço: http://localhost:3001 (jogo + API + multijogador)
+```
+
+- **Telemóvel/tablet na mesma rede Wi-Fi:** abre `http://<IP-do-PC>:3001` (ou `:5173` em desenvolvimento). Aparecem controlos táteis: joystick à esquerda, arrastar à direita para a câmara, botões Saltar, Carro, Ação, Correr, Buzina e Pausa.
+- **Instalar como app:** no build de produção o menu mostra **Instalar a app** (Chrome/Edge/Android). O service worker guarda o jogo em cache para abrir rápido em internet lenta; a API e o multijogador nunca são guardados em cache.
+
 ### PostgreSQL (opcional)
 
 ```bash

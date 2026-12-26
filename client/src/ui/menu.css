@@ -374,3 +374,20 @@ input { caret-color: var(--yellow); }
   .toast { font-size: 13.5px; }
   .chat { bottom: 210px; left: 16px; }
 }
+
+/* ---------- Touch controls (phones & tablets) ---------- */
+.touch-ui { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+.touch-ui > * { pointer-events: auto; }
+.tc-base { position: fixed; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: #ffffff14; box-shadow: inset 0 0 0 2px #ffffff33; pointer-events: none !important; }
+.tc-knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; border-radius: 50%; background: #ffcb00d9; box-shadow: 0 6px 18px -6px #000c; transform: translate(-50%, -50%); }
+.tc-btn { position: fixed; width: 64px; height: 64px; border-radius: 50%; border: 0; background: #120d14cc; color: #f3efe6; font: 700 12px var(--font-body); box-shadow: var(--elev); touch-action: none; user-select: none; -webkit-user-select: none; }
+.tc-btn:active, .tc-btn.on { background: var(--yellow); color: #1a1205; }
+.tc-jump { right: 24px; bottom: 150px; width: 76px; height: 76px; }
+.tc-act  { right: 112px; bottom: 120px; }
+.tc-car  { right: 30px; bottom: 240px; }
+.tc-run  { right: 112px; bottom: 206px; }
+.tc-horn { right: 196px; bottom: 140px; display: none; }
+.touch-ui.driving .tc-horn { display: block; }
+.touch-ui.driving .tc-run { display: none; }
+.tc-pause { right: 16px; top: 168px; width: 44px; height: 44px; font-size: 14px; }
+@media (pointer: coarse) { .hud-help { display: none; } }

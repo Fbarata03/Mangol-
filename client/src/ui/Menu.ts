@@ -8,6 +8,8 @@ import { PRESETS, type Quality, type Settings } from '../core/Settings.ts';
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
 export interface MenuHandlers {
+  canInstall: () => boolean;
+  onInstall: () => void;
   hasSave: () => boolean;
   saveSummary: () => string;
   onContinue: () => void;
@@ -59,6 +61,7 @@ export class Menu {
       this.btn('Definições', () => this.showSettings(() => this.showMain())),
       this.btn('Controlos', () => this.showControls(() => this.showMain())),
     );
+    if (this.h.canInstall()) list.append(this.btn('Instalar a app', () => this.h.onInstall(), '', 'Joga no ecrã inicial, sem browser'));
     const screen = el('div', { class: 'screen main-menu' },
       el('div', { class: 'wax-strip' }),
       el('div', { class: 'mm-left' },

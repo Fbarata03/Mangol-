@@ -1,4 +1,7 @@
 import http from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { newProfile, originById, sanitizeLook, sanitizeName, ORIGINS } from '@mangole/shared';
 import { config } from './config.ts';
 import { Auth } from './auth/Auth.ts';
@@ -37,6 +40,30 @@ async function readBody(req: http.IncomingMessage): Promise<Record<string, unkno
     const v = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
     return v && typeof v === 'object' ? v : {};
   } catch { return {}; }
+}
+
+/** Production: serve the built web app (client/dist) from the same origin as the API. */
+const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon',
+};
+async function serveStatic(pathname: string, res: http.ServerResponse): Promise<boolean> {
+  const rel = decodeURIComponent(pathname).replace(/^\/+/, '') || 'index.html';
+  let file = path.resolve(DIST, rel);
+  if (!file.startsWith(DIST)) return false; // no path traversal
+  try { if (!(await stat(file)).isFile()) throw new Error(); } catch { file = path.join(DIST, 'index.html'); } // SPA fallback
+  try {
+    const body = await readFile(file);
+    const ext = path.extname(file);
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] ?? 'application/octet-stream',
+      'Cache-Control': rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(body);
+    return true;
+  } catch { return false; }
 }
 
 const bearer = (req: http.IncomingMessage) => (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '') || null;
@@ -84,6 +111,7 @@ const server = http.createServer(async (req, res) => {
       if (t) auth.logout(t);
       return json(res, 200, { ok: true });
     }
+    if (req.method === 'GET' && !url.pathname.startsWith('/api') && await serveStatic(url.pathname, res)) return;
     json(res, 404, { error: 'Não encontrado' });
   } catch (e) {
     const code = (e as Error).message;

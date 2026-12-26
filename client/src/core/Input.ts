@@ -37,6 +37,8 @@ export class Input {
   /** Set by the vehicle system: triggers drive, left stick steers. */
   inVehicle = false;
   private pad = { lx: 0, ly: 0, rx: 0, ry: 0, l2: 0, r2: 0 };
+  /** Virtual on-screen stick (phones/tablets), -1..1. */
+  private touch = { lx: 0, ly: 0, active: false };
   private padButtons: boolean[] = [];
   private padIndex: number | null = null;
   padName = '';
@@ -101,7 +103,15 @@ export class Input {
   /** Digital keys combined with analog sticks/triggers. Returns -1..1. */
   axis(neg: string[], pos: string[]) {
     const k = (pos.some(c => this.isDown(c)) ? 1 : 0) - (neg.some(c => this.isDown(c)) ? 1 : 0);
-    if (k !== 0 || !this.enabled || this.padIndex === null) return k;
+    if (k !== 0 || !this.enabled) return k;
+    if (this.touch.active) {
+      const t = this.touch;
+      if (pos.includes('KeyW')) return -t.ly;
+      if (pos.includes('KeyD')) return t.lx;
+      if (pos.includes('KeyA')) return -t.lx;
+      return 0;
+    }
+    if (this.padIndex === null) return 0;
     const p = this.pad;
     if (pos.includes('KeyW')) {
       // Forward/back: triggers in vehicles (R2 gas, L2 brake/reverse), left stick on foot.
@@ -114,7 +124,13 @@ export class Input {
   }
 
   /** Is the left stick pushed nearly all the way (sprint on foot without holding L3)? */
-  get stickSprint() { return this.padIndex !== null && Math.hypot(this.pad.lx, this.pad.ly) > 0.92; }
+  get stickSprint() {
+    if (this.touch.active) return Math.hypot(this.touch.lx, this.touch.ly) > 0.95;
+    return this.padIndex !== null && Math.hypot(this.pad.lx, this.pad.ly) > 0.92;
+  }
+
+  /** Called by the on-screen joystick. */
+  setTouchStick(x: number, y: number, active: boolean) { this.touch.lx = x; this.touch.ly = y; this.touch.active = active; }
 
   /** Poll the gamepad once per frame (the Gamepad API has no events for buttons/axes). */
   poll(dt: number) {

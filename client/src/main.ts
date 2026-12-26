@@ -16,6 +16,7 @@ import { Voice } from './net/Voice.ts';
 import { Chat } from './ui/Chat.ts';
 import { Dock } from './ui/Dock.ts';
 import { Life } from './life/Life.ts';
+import { TouchControls } from './ui/TouchControls.ts';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
@@ -102,6 +103,12 @@ async function boot() {
   life.jobs.payLocal = n => { session.addMoney(n); session.save(); };
   life.street.send = (id, action, args) => sendOnline({ t: 'sact', id, action, args });
   life.interiors.openBag = () => dock.openBag();
+
+  // ---------------------------------------------------------------- phones & tablets
+  if (TouchControls.supported()) {
+    const touch = new TouchControls(game, ui);
+    game.addSystem({ update: () => touch.update() });
+  }
 
   // ---------------------------------------------------------------- persistence
   session.events.on('money', (kz: number) => game.hud.setMoney(kz));
@@ -192,7 +199,15 @@ async function boot() {
     menu.showPause();
   };
 
+  // Installable web app (PWA): the service worker only runs on production builds so it never
+  // interferes with Vite's live reload during development.
+  let installPrompt: (Event & { prompt: () => Promise<void> }) | null = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e as typeof installPrompt; if (game.mode === 'menu') menu.showMain(); });
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
   const menu: Menu = new Menu(ui, {
+    canInstall: () => !!installPrompt,
+    onInstall: async () => { if (!installPrompt) return; await installPrompt.prompt(); installPrompt = null; menu.showMain(); },
     hasSave: () => Session.loadOffline() !== null,
     saveSummary: () => {
       const p = Session.loadOffline();

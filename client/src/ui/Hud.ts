@@ -85,7 +85,7 @@ export class Hud {
   setSpeed(kmh: number | null, damage = 0, name = '', fuel = 1) {
     this.speedo.classList.toggle('hidden', kmh === null);
     if (kmh !== null) this.speedo.innerHTML = `<b>${Math.round(kmh)}</b> km/h<small>${name} · estado ${Math.round(100 - damage)}%</small>`
-      + `<div class="fuel"><i style="width:${Math.round(fuel * 100)}%" class="${fuel < 0.15 ? 'low' : ''}"></i></div><small>${fuel <= 0 ? 'SEM COMBUSTÍVEL — vai a uma bomba' : '⛽ combustível'}</small>`;
+      + `<div class="fuel"><i style="width:${Math.round(fuel * 100)}%" class="${fuel < 0.15 ? 'low' : ''}"></i></div><small>${fuel <= 0 ? 'SEM COMBUSTÍVEL — vai a uma bomba' : 'combustível'}</small>`;
   }
   setPrompt(text: string | null) {
     this.prompt.classList.toggle('hidden', !text);

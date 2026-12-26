@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MANGOLÉ</title>
+    <meta name="description" content="MANGOLÉ — jogo de mundo aberto em Luanda, Angola, no browser." />
+    <meta name="theme-color" content="#cc092f" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Outfit:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" href="/src/ui/style.css" />
+    <link rel="stylesheet" href="/src/ui/menu.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+    <div id="loading">
+      <div class="ld-logo">MANGOL<span>É</span></div>
+      <div class="ld-flag"></div>
+      <div class="ld-bar"><i></i></div>
+      <div id="loading-text">A carregar…</div>
+      <div class="ld-proverb" id="ld-proverb"></div>
+    </div>
+    <script>
+      // Shown while the world is generated (popular sayings, paraphrased).
+      var p = ['“Quem não arrisca não petisca.”', '“Devagar se vai ao longe.”', '“A união faz a força.”', '“Cada macaco no seu galho.”', '“Mais vale um pássaro na mão do que dois a voar.”'];
+      document.getElementById('ld-proverb').textContent = p[Math.floor(Math.random() * p.length)];
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

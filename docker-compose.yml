@@ -1,0 +1,19 @@
+# Optional local services. The game runs without them (file storage, in-memory sessions).
+# Start with `npm run db:up`, then set DATABASE_URL in .env.
+# The credentials below are for local development only.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mangole
+      POSTGRES_PASSWORD: mangole
+      POSTGRES_DB: mangole
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  # Reserved for multi-process deployments (shared sessions / pub-sub between game servers).
+  # Not used by the server yet.
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+volumes:
+  pgdata:

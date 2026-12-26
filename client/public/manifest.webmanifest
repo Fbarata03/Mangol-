@@ -1,0 +1,12 @@
+{
+  "name": "MANGOLÉ",
+  "short_name": "MANGOLÉ",
+  "description": "Jogo de mundo aberto em Luanda, Angola, no browser.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0b0d",
+  "theme_color": "#cc092f",
+  "lang": "pt-AO",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

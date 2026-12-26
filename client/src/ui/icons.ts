@@ -1,0 +1,30 @@
+/**
+ * Authored line icons (24×24, 2px stroke, round joins, currentColor) — one consistent family
+ * for the dock, HUD needs and panels. Built as SVG elements (no innerHTML).
+ */
+const PATHS: Record<string, string[]> = {
+  phone: ['M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5Z', 'M11 18.5h2'],
+  map: ['M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z', 'M9 4v13.5', 'M15 6.5V20'],
+  target: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M12 12.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z'],
+  bag: ['M5 8.5h14l-1 12H6Z', 'M9 8.5V6a3 3 0 0 1 6 0v2.5', 'M9 12.5h6'],
+  hand: ['M8 13V5.5a1.5 1.5 0 0 1 3 0V11', 'M11 11V4a1.5 1.5 0 0 1 3 0v7', 'M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a5.5 5.5 0 0 1-4.4-2.2L3.6 15a1.6 1.6 0 0 1 2.4-2.1L8 15'],
+  chat: ['M4 5.5h16v10H10l-4 3.5v-3.5H4Z', 'M8 9.5h8', 'M8 12.5h5'],
+  mic: ['M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z', 'M6 11a6 6 0 0 0 12 0', 'M12 17v4', 'M9 21h6'],
+  food: ['M3.5 11h17a8.5 8.5 0 0 1-17 0Z', 'M8 7.5c0-1.5 1-1.5 1-3', 'M12 7.5c0-1.5 1-1.5 1-3', 'M16 7.5c0-1.5 1-1.5 1-3'],
+  bolt: ['M13 2.5 5 13.5h6l-1 8 8-11h-6Z'],
+  drop: ['M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z'],
+};
+
+const NS = 'http://www.w3.org/2000/svg';
+
+export function icon(name: string, size = 22): SVGSVGElement {
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: String(size), height: String(size), fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  svg.classList.add('ico');
+  for (const d of PATHS[name] ?? []) {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+  return svg;
+}

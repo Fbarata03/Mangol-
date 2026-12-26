@@ -176,7 +176,7 @@ export class Interiors {
       ok.onclick = async () => { if (!(await this.onAction(this.houseId, 'wardrobe', { look }))) this.game.player.model.setLook(before); this.panel.classList.add('hidden'); };
       const no = el('button', { class: 'mbtn', type: 'button' }, el('span', {}, 'Cancelar'));
       no.onclick = () => { this.game.player.model.setLook(before); this.panel.classList.add('hidden'); };
-      this.panel.replaceChildren(el('h3', {}, '👔 Guarda-roupa'), el('p', { class: 'muted' }, 'Mudar de roupa em casa é grátis. Para o cabelo, vai ao barbeiro.'),
+      this.panel.replaceChildren(el('h3', {}, 'Guarda-roupa'), el('p', { class: 'muted' }, 'Mudar de roupa em casa é grátis. Para o cabelo, vai ao barbeiro.'),
         chips('Parte de cima', 'top', TOP_STYLES), sw('Cor', 'topColor'), chips('Padrão', 'pattern', ['Sol de Benguela', 'Kianda', 'Mussulo', 'Welwitschia']),
         chips('Parte de baixo', 'bottom', BOTTOM_STYLES), sw('Cor de baixo', 'bottomColor'), chips('Chapéu', 'hat', HATS), el('div', { class: 'cc-actions' }, no, ok));
     };

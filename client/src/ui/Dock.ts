@@ -1,5 +1,6 @@
 import { FOODS, ITEMS, STORY_NPCS } from '@mangole/shared';
 import { el } from './dom.ts';
+import { icon } from './icons.ts';
 import type { Game } from '../core/Game.ts';
 import type { Session } from '../core/Session.ts';
 import type { AnimState } from '../player/CharacterModel.ts';
@@ -30,16 +31,16 @@ export class Dock {
 
   constructor(private game: Game, private session: Session, private hooks: DockHooks, uiRoot: HTMLElement) {
     const items: [string, string, string, () => void][] = [
-      ['📱', 'Telemóvel', 'P', () => this.toggle('phone')],
-      ['🗺️', 'Mapa', 'M', () => press('KeyM')],
-      ['🎯', 'Missões', 'J', () => press('KeyJ')],
-      ['🎒', 'Mochila', 'I', () => this.toggle('bag')],
-      ['👋', 'Gestos', 'B', () => this.toggle('gestures')],
-      ['💬', 'Chat', 'T', () => press('KeyT')],
-      ['🎙️', 'Voz', 'V', () => press('KeyV')],
+      ['phone', 'Telemóvel', 'P', () => this.toggle('phone')],
+      ['map', 'Mapa', 'M', () => press('KeyM')],
+      ['target', 'Missões', 'J', () => press('KeyJ')],
+      ['bag', 'Mochila', 'I', () => this.toggle('bag')],
+      ['hand', 'Gestos', 'B', () => this.toggle('gestures')],
+      ['chat', 'Chat', 'T', () => press('KeyT')],
+      ['mic', 'Voz', 'V', () => press('KeyV')],
     ];
-    this.root = el('div', { class: 'dock' }, ...items.map(([icon, label, key, fn]) => {
-      const b = el('button', { class: 'dock-btn', type: 'button', title: `${label} (${key})` }, el('span', { class: 'dock-ico' }, icon), el('small', {}, label));
+    this.root = el('div', { class: 'dock' }, ...items.map(([ico, label, key, fn]) => {
+      const b = el('button', { class: 'dock-btn', type: 'button', title: `${label} (${key})` }, el('span', { class: 'dock-ico' }, icon(ico)), el('small', {}, label), el('kbd', { class: 'dock-key' }, key));
       b.onclick = () => { fn(); b.blur(); };
       return b;
     }));
@@ -91,7 +92,7 @@ export class Dock {
         break;
       }
       case 'gestures': {
-        const g: [string, AnimState][] = [['👋 Acenar', 'wave'], ['💃 Dançar kuduro', 'dance'], ['🪑 Sentar', 'sit']];
+        const g: [string, AnimState][] = [['Acenar', 'wave'], ['Dançar kuduro', 'dance'], ['Sentar', 'sit']];
         this.panel.replaceChildren(title('Gestos'), el('div', { class: 'chips' }, ...g.map(([label, anim]) => {
           const b = el('button', { class: 'chip', type: 'button' }, label);
           b.onclick = () => this.gesture(anim);

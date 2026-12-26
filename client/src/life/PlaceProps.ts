@@ -78,7 +78,7 @@ export function buildPlaceProps(world: World, shadows: boolean): { group: THREE.
         g.box(p.x, y + 2.4, p.z + 2.2, 2.6, 1, 0.12, p.type === 'police' ? 0x1a3c7a : p.type === 'jobs' ? 0xf9a825 : 0x8e24aa);
         break;
     }
-    const label = makeLabel(`${PLACE_ICON[p.type]} ${p.name}`, '', COLOR[p.type]);
+    const label = makeLabel(p.name, '', COLOR[p.type]);
     label.position.set(p.x, y + (p.type === 'hospital' ? 6 : 3.4), p.z);
     label.scale.set(4.2, 1.05, 1);
     group.add(label);

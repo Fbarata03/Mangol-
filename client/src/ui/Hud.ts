@@ -1,4 +1,5 @@
 import { el } from './dom.ts';
+import { icon } from './icons.ts';
 
 /** In-game overlay: location, clock, money, health/stamina, notifications, help line. */
 export class Hud {
@@ -44,9 +45,9 @@ export class Hud {
       el('div', { class: 'hud-tr' }, this.clock, this.weather, this.money,
         el('div', { class: 'bar' }, this.health), el('div', { class: 'bar' }, this.stamina),
         el('div', { class: 'needs' },
-          el('span', { title: 'Fome' }, '🍲', el('div', { class: 'bar small' }, (this.hunger = el('div', { class: 'bar-fill hunger' })))),
-          el('span', { title: 'Energia' }, '⚡', el('div', { class: 'bar small' }, (this.energy = el('div', { class: 'bar-fill energy' })))),
-          el('span', { title: 'Higiene' }, '🚿', el('div', { class: 'bar small' }, (this.hygiene = el('div', { class: 'bar-fill hygiene' }))))),
+          el('span', { title: 'Fome' }, icon('food', 15), el('div', { class: 'bar small' }, (this.hunger = el('div', { class: 'bar-fill hunger' })))),
+          el('span', { title: 'Energia' }, icon('bolt', 15), el('div', { class: 'bar small' }, (this.energy = el('div', { class: 'bar-fill energy' })))),
+          el('span', { title: 'Higiene' }, icon('drop', 15), el('div', { class: 'bar small' }, (this.hygiene = el('div', { class: 'bar-fill hygiene' }))))),
         (this.bank = el('div', { class: 'hud-bank' })),
         (this.wanted = el('div', { class: 'hud-wanted' }))),
       this.fps, this.speedo, this.toasts, this.prompt, this.subtitle, this.objective,

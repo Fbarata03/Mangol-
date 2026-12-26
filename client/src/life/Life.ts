@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { Game } from '../core/Game.ts';
 import type { Session } from '../core/Session.ts';
 import type { VehicleManager } from '../vehicles/VehicleManager.ts';
-import { buildPlaceProps, PLACE_ICON } from './PlaceProps.ts';
+import { buildPlaceProps } from './PlaceProps.ts';
 import { Police } from './Police.ts';
 import { Jobs } from './Jobs.ts';
 import { Interiors } from './Interiors.ts';
@@ -173,7 +173,7 @@ export class Life {
     this.game.input.unlock();
     const now = Date.now();
     const money = el('div', { class: 'money-line' }, el('span', {}, 'Bolso: ', el('b', {}, `Kz ${p.money.toLocaleString('pt-PT')}`)), el('span', {}, 'Banco: ', el('b', {}, `Kz ${p.bank.toLocaleString('pt-PT')}`)));
-    const head = [el('h3', {}, `${PLACE_ICON[place.type]} ${place.name}`), money];
+    const head = [el('h3', {}, place.name), money];
     if (place.house) {
       const owned = p.houses.includes(place.id), until = p.rentals[place.id] ?? 0;
       head.push(el('p', { class: 'muted' }, `${place.house.label}. ${owned ? 'É tua.' : until > now ? `Arrendada até ${new Date(until).toLocaleString('pt-PT')}.` : `Renda Kz ${place.house.rentPerWeek.toLocaleString('pt-PT')}/semana · venda Kz ${place.house.price.toLocaleString('pt-PT')}`}`));
@@ -287,7 +287,7 @@ export class Life {
     let best: Place | null = null, bd = Infinity;
     for (const l of this.labels) {
       const d = Math.hypot(l.place.x - pos.x, l.place.z - pos.z);
-      l.sprite.visible = d < 70;
+      l.sprite.visible = d < 70 && d > 6; // up close the panel/prompt already names the place
       const range = l.place.type === 'fuel' ? 12 : l.place.type === 'hospital' || l.place.type === 'dealer' ? 6 : 3.2;
       const allowed = l.place.type === 'fuel' ? !!this.vm.driving : !this.vm.driving;
       if (allowed && d < range && d < bd) { bd = d; best = l.place; }

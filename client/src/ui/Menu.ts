@@ -122,7 +122,7 @@ export class Menu {
 
     const render = () => {
       tabs.replaceChildren(...([['corpo', '01', 'Corpo'], ['cabelo', '02', 'Cabelo'], ['roupa', '03', 'Roupa'], ['origem', '04', 'Origem']] as const).map(([id, n, label]) => {
-        const b = el('button', { class: `cc-tab ${tab === id ? 'on' : ''}`, type: 'button' }, el('small', {}, n), label);
+        const b = el('button', { class: `cc-tab ${tab === id ? 'on' : ''}`, type: 'button', 'aria-pressed': String(tab === id) }, label); void n;
         b.onclick = () => { tab = id; render(); };
         return b;
       }));
@@ -163,11 +163,10 @@ export class Menu {
     this.mount(el('div', { class: 'screen creator' },
       el('div', { class: 'zigzag' }),
       el('div', { class: 'cc-hero' },
-        el('div', { class: 'eyebrow' }, 'Luanda é o teu mundo'),
         el('h1', {}, 'Ninguém escolhe', el('br'), 'onde ', el('em', {}, 'nasce'), '.'),
         el('p', {}, 'Mas a história que fazes na banda é tua.')),
       el('div', { class: 'cc-panel' },
-        el('div', { class: 'cc-head' }, el('div', {}, el('div', { class: 'eyebrow' }, 'Começa por ti'), el('h2', {}, 'O teu visual')), random),
+        el('div', { class: 'cc-head' }, el('h2', {}, 'O teu visual'), random),
         name, err, tabs, body,
         el('div', { class: 'cc-actions' }, back, start),
       ),

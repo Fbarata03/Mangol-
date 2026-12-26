@@ -17,9 +17,12 @@ export class TouchControls {
   private origin = { x: 0, y: 0 };
   private last = { x: 0, y: 0 };
   private running = false;
+  private rotate: HTMLElement;
   static supported() { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; }
 
   constructor(private game: Game, uiRoot: HTMLElement) {
+    game.input.lastDevice = 'touch'; // touch-screen device: hints say "Ação", "Carro"…
+    addEventListener('touchstart', () => { game.input.lastDevice = 'touch'; }, { passive: true });
     this.base = el('div', { class: 'tc-base hidden' });
     this.knob = el('div', { class: 'tc-knob' });
     this.base.appendChild(this.knob);
@@ -33,6 +36,17 @@ export class TouchControls {
       btn('Saltar', 'tc-jump', 'Space'), btn('Carro', 'tc-car', 'KeyF'), btn('Ação', 'tc-act', 'KeyE'),
       btn('Correr', 'tc-run', 'run'), btn('Buzina', 'tc-horn', 'KeyH'), btn('Rádio', 'tc-radio', 'KeyR'), btn('Sirene', 'tc-siren', 'KeyG'), btn('II', 'tc-pause', 'Escape'));
     uiRoot.appendChild(this.root);
+    // Portrait phones: ask the player to turn the device (the game is designed for landscape).
+    this.rotate = el('div', { class: 'rotate-hint hidden' },
+      el('div', { class: 'rotate-phone' }), el('b', {}, 'Roda o telemóvel'), el('span', {}, 'O MANGOLÉ joga-se na horizontal.'));
+    uiRoot.appendChild(this.rotate);
+    // First touch: go full screen and lock landscape where the browser allows it (Android/Chrome).
+    const immersive = () => {
+      const doc = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+      const req = doc.requestFullscreen?.bind(doc) ?? doc.webkitRequestFullscreen?.bind(doc);
+      if (!document.fullscreenElement && req) Promise.resolve(req()).then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {});
+    };
+    addEventListener('touchend', () => { if (this.game.mode !== 'menu' || this.game.paused) immersive(); }, { passive: true });
 
     const zone = game.renderer.domElement;
     zone.style.touchAction = 'none';
@@ -98,5 +112,6 @@ export class TouchControls {
     const show = this.game.mode === 'play' && !this.game.paused;
     this.root.classList.toggle('hidden', !show);
     this.root.classList.toggle('driving', this.game.player.driving);
+    this.rotate.classList.toggle('hidden', !(innerHeight > innerWidth * 1.05));
   }
 }

@@ -59,10 +59,11 @@ export class Interiors {
     g.box(ox, 0, oz, w + 1, y, d + 1, floor);
     // Walls (no ceiling — the camera looks in from above), door gap on the south wall.
     const door = 1.4;
-    for (const [x, z, sw, sd] of [[0, -d / 2, w, T], [-w / 2, 0, T, d], [w / 2, 0, T, d], [-(w + door) / 4, d / 2, (w - door) / 2, T], [(w + door) / 4, d / 2, (w - door) / 2, T]] as const) {
-      g.box(ox + x, y, oz + z, sw, H, sd, wall);
+    // The front (door) wall is a low cut-away so the camera always sees inside.
+    for (const [x, z, sw, sd, h] of [[0, -d / 2, w, T, H], [-w / 2, 0, T, d, H], [w / 2, 0, T, d, H], [-(w + door) / 4, d / 2, (w - door) / 2, T, 0.9], [(w + door) / 4, d / 2, (w - door) / 2, T, 0.9]] as const) {
+      g.box(ox + x, y, oz + z, sw, h, sd, wall);
       g.box(ox + x, y, oz + z, sw + 0.02, 0.12, sd + 0.02, 0x6d4c41); // skirting
-      solid(x, z, sw, sd);
+      solid(x, z, sw, sd, h);
     }
     // Window on the north wall — the penthouse gets a wide bay window.
     g.box(ox, y + 1.0, oz - d / 2 + 0.09, Math.min(w * 0.7, id === 'casa_marginal' ? 16 : 3), 1.3, 0.04, 0x9fd8ff);
